@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:," />
+<title>できたの森｜子どものための学習ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FBF8F2;
+    --surface:#FFFFFF;
+    --surface-2:#F3EEE3;
+    --ink:#21303A;
+    --ink-soft:#43545F;
+    --muted:#6B7B86;
+    --line:#E4DCCB;
+    --teal:#0E7C6B;
+    --teal-deep:#0A5F53;
+    --teal-soft:#E2F2EE;
+    --verm:#C8451B;
+    --verm-soft:#FBEAE2;
+    --amber:#9A6B0F;
+    --amber-soft:#F7ECD2;
+    --blue:#2B5EA7;
+    --blue-soft:#E4EDF8;
+    --plum:#7A4A8C;
+    --plum-soft:#F1E8F5;
+    --shadow:0 2px 10px rgba(33,48,58,.07), 0 10px 28px rgba(33,48,58,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12181D;
+      --surface:#1B242C;
+      --surface-2:#232F39;
+      --ink:#E9EEF1;
+      --ink-soft:#C3CFD6;
+      --muted:#93A5B0;
+      --line:#31404B;
+      --teal:#3EC6B0;
+      --teal-deep:#7ADCCB;
+      --teal-soft:#173B36;
+      --verm:#F0855F;
+      --verm-soft:#3E241B;
+      --amber:#E3B95C;
+      --amber-soft:#3A3018;
+      --blue:#7FA8DE;
+      --blue-soft:#1E2F47;
+      --plum:#C79BDD;
+      --plum-soft:#33253E;
+      --shadow:0 2px 10px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans JP", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.maru{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+  a{color:var(--teal-deep)}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 20px}
+
+  /* ---------- sticky nav ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topnav .wrap{display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; padding-top:8px; padding-bottom:8px}
+  .topnav .wrap::-webkit-scrollbar{display:none}
+  .topnav a{
+    flex:0 0 auto; display:inline-flex; align-items:center; min-height:40px;
+    padding:6px 14px; border-radius:999px; text-decoration:none;
+    color:var(--ink-soft); font-size:.9rem; font-weight:500; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--surface-2); color:var(--ink)}
+  .topnav a.active{background:var(--teal); color:#fff}
+  @media (prefers-color-scheme: dark){ .topnav a.active{color:#0B1512} }
+  .topnav a.origin{margin-left:auto; border:1.5px solid var(--teal); color:var(--teal-deep); font-weight:700}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 8px}
+  .hero .kicker{
+    display:inline-block; font-size:.82rem; font-weight:700; letter-spacing:.14em;
+    color:var(--teal-deep); background:var(--teal-soft);
+    padding:5px 14px; border-radius:999px; margin-bottom:18px;
+  }
+  .hero h1{font-size:clamp(2.2rem, 7vw, 3.4rem); font-weight:900; line-height:1.3; margin:0 0 14px; letter-spacing:.01em}
+  .hero h1 .accent{color:var(--verm)}
+  .hero p.lead{font-size:1.06rem; color:var(--ink-soft); max-width:44em; margin:0 0 26px}
+  .hero p.lead strong{color:var(--ink)}
+  .stats{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px}
+  @media (max-width:560px){
+    .stats{display:grid; grid-template-columns:1fr 1fr}
+    .stat{min-width:0}
+  }
+  .stat{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 18px 10px; min-width:132px; box-shadow:var(--shadow);
+  }
+  .stat .num{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.45rem; line-height:1.25; color:var(--teal-deep)}
+  .stat .lbl{font-size:.8rem; color:var(--muted); font-weight:500}
+
+  /* ---------- sections ---------- */
+  section{padding:44px 0 6px; scroll-margin-top:76px}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:6px; flex-wrap:wrap}
+  .sec-head .no{
+    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:.95rem;
+    color:#fff; background:var(--teal); border-radius:8px; padding:3px 10px; line-height:1.5;
+  }
+  .sec-head h2{font-size:clamp(1.45rem, 4vw, 1.9rem); font-weight:900; margin:0; line-height:1.4}
+  .sec-sub{color:var(--ink-soft); max-width:46em; margin:4px 0 22px}
+
+  /* ---------- featured game ---------- */
+  .game{
+    background:var(--surface); border:2px solid var(--teal); border-radius:20px;
+    padding:28px; box-shadow:var(--shadow);
+  }
+  @media (max-width:560px){ .game{padding:22px 18px} }
+  .game .g-head{display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:6px}
+  .game .g-ic{
+    flex:0 0 auto; width:64px; height:64px; border-radius:16px;
+    background:var(--teal-soft); color:var(--teal-deep); display:grid; place-items:center;
+  }
+  .game .g-ic svg{width:36px; height:36px}
+  .game h3{margin:0; font-size:clamp(1.6rem, 5vw, 2.1rem); font-weight:900; line-height:1.3}
+  .game .g-for{font-size:.9rem; color:var(--muted); font-weight:500}
+  .badge{
+    margin-left:auto; flex:0 0 auto; font-size:.78rem; font-weight:700;
+    background:var(--verm-soft); color:var(--verm); border-radius:999px; padding:4px 12px; white-space:nowrap;
+  }
+  .game p.desc{margin:6px 0 16px; color:var(--ink-soft); font-size:1rem; max-width:44em}
+  ul.checks{list-style:none; padding:0; margin:0 0 4px}
+  ul.checks li{position:relative; padding-left:30px; margin-bottom:9px; color:var(--ink-soft); font-size:.95rem}
+  ul.checks li::before{
+    content:""; position:absolute; left:2px; top:.42em; width:15px; height:8px;
+    border-left:3px solid var(--teal); border-bottom:3px solid var(--teal); transform:rotate(-45deg);
+  }
+  ul.checks li b{color:var(--ink)}
+  .game .g-foot{margin-top:20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .play{
+    display:inline-flex; align-items:center; gap:9px; min-height:54px; padding:12px 30px;
+    background:var(--teal); color:#fff; border-radius:999px; text-decoration:none;
+    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.12rem;
+  }
+  .play:hover{background:var(--teal-deep)}
+  @media (prefers-color-scheme: dark){ .play{color:#0B1512} .play:hover{background:var(--teal)} }
+  .play svg{width:19px; height:19px}
+  .game .g-note{font-size:.86rem; color:var(--muted)}
+  .coming{font-size:.9rem; color:var(--muted); margin-top:16px}
+
+  /* ---------- idea ---------- */
+  .criterion{
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+    background:var(--teal-soft); border-radius:var(--radius); padding:18px 22px; margin-bottom:22px;
+  }
+  .criterion .big{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:2rem; color:var(--teal-deep); line-height:1.2; white-space:nowrap}
+  .criterion p{margin:0; color:var(--ink-soft); font-size:.95rem; flex:1; min-width:230px}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:820px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow)}
+  .card .tag{font-size:.78rem; font-weight:700; letter-spacing:.1em; color:var(--verm); margin-bottom:4px}
+  .card h3{margin:0 0 8px; font-size:1.1rem; font-weight:700; line-height:1.5}
+  .card p{margin:0; color:var(--ink-soft); font-size:.93rem}
+  .src-note{
+    margin-top:20px; font-size:.85rem; color:var(--muted);
+    background:var(--surface-2); border-radius:var(--radius); padding:14px 18px;
+  }
+  .src-note a{font-weight:700}
+
+  /* ---------- references ---------- */
+  .refs{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; box-shadow:var(--shadow); font-size:.93rem; color:var(--ink-soft);
+  }
+  .refs ul{margin:0; padding-left:1.3em}
+  .refs li{margin-bottom:7px}
+  .refs li:last-child{margin-bottom:0}
+  .refs b{color:var(--ink)}
+
+  footer{
+    margin-top:56px; border-top:1px solid var(--line); padding:28px 0 44px;
+    color:var(--muted); font-size:.88rem;
+  }
+  footer a{font-weight:700}
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="ページ内メニュー">
+  <div class="wrap" id="navLinks">
+    <a href="#game">あんざんレース</a>
+    <a href="#idea">できたの森の考え方</a>
+    <a href="#refs">参考資料</a>
+    <a class="origin" href="https://ooe.synapse.kagoshima.jp/" target="_blank" rel="noopener">参考にした実践のサイト ↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">子どものための学習ゲーム</span>
+    <h1>できたの<span class="accent">森</span></h1>
+    <p class="lead">
+      「できた！」が、森の木みたいに少しずつ育っていく場所です。
+      核になるのは、<strong>指を使わず、頭の中で考える暗算</strong>。
+      小さなステップを1つずつ登って、なかまを集めながら進みます。
+      まずは最初のゲーム<strong>「あんざんレース」</strong>からどうぞ。
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="num">7つ</div><div class="lbl">あんざんレースのステージ</div></div>
+      <div class="stat"><div class="num">192問</div><div class="lbl">全ステージの問題数</div></div>
+      <div class="stat"><div class="num">2.7秒</div><div class="lbl">「できる」の目安（1問あたり）</div></div>
+      <div class="stat"><div class="num">18種</div><div class="lbl">ガチャで集める景品</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- あんざんレース -->
+  <section id="game">
+    <div class="sec-head"><span class="no">ゲーム</span><h2>あそべるゲーム</h2></div>
+    <p class="sec-sub">いま遊べるのは、この1本です。登録なし・無料で、開いたらすぐ始められます。</p>
+
+    <article class="game">
+      <div class="g-head">
+        <span class="g-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="6" y1="19" x2="18" y2="19" stroke-dasharray="2.5 3.5"/></svg></span>
+        <div>
+          <h3>あんざんレース</h3>
+          <div class="g-for">たし算・ひき算の暗算レース ｜ 小1の計算が中心</div>
+        </div>
+        <span class="badge">あそべます</span>
+      </div>
+      <p class="desc">
+        答えるたびに車が進む、たし算・ひき算のレースゲームです。
+        タイル算から始めて、くり上がり・くり下がりのある計算まで、7つのステージを順に登っていきます。
+      </p>
+      <ul class="checks">
+        <li><b>7ステージ・全192問</b>。タイル算 → くり上がりのない計算 → くり上がり・くり下がりへ</li>
+        <li>クリアの目安は<b>1問平均2.7秒以内</b>。まちがえると +1秒で、同じ問題をもう一度</li>
+        <li><b>れんしゅう</b>は10問ごとのチェックポイントで「やめる／つづける」を自分で選べる。<b>きろくに ちょうせん</b>は区切りなしで通し</li>
+        <li>クリアすると動物が<b>なかま</b>に。2回目でレベルアップ、3回目で王冠つきの<b>「ほんとうのクリア」</b></li>
+        <li>プレイで<b>コイン</b>が貯まって、ガチャ（1回30枚／10回まとめて300枚）が引ける。全18種コレクション</li>
+        <li>テンキーの配置は全ステージで固定。記録とコインは端末の中に保存されます</li>
+      </ul>
+      <div class="g-foot">
+        <a class="play" href="anzan/">
+          あんざんレースであそぶ
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </a>
+        <span class="g-note">※ゲームは別のページで開きます</span>
+      </div>
+    </article>
+
+    <p class="coming">九九や わり算のゲームも、この森に 少しずつ増やしていく予定です。</p>
+  </section>
+
+  <!-- 考え方 -->
+  <section id="idea">
+    <div class="sec-head"><span class="no">考え方</span><h2>できたの森の考え方</h2></div>
+    <p class="sec-sub">ゲームの土台にある、学びの考え方です。むずかしい理論ではなく、「どうすれば指折り算から卒業して、頭の中で計算できるようになるか」という実践の工夫をまとめました。</p>
+
+    <div class="criterion">
+      <div class="big">2.7秒以内</div>
+      <p>「できる」の目安は、<b>指を使わずに、1問を平均2.7秒以内</b>で答えられること。目安があると、子どもにも大人にも「あと少し」が見えます。あんざんレースのクリア判定も、この目安でできています。</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="tag">工夫 ①</div>
+        <h3>指を使わない暗算</h3>
+        <p>指折りに頼っていると、数が大きくなるほど追いつきません。答えを指で隠して頭の中に数のイメージを作る練習で、「見なくても分かる」状態を目指します。買い物の合計やおつりのような、生活で使う計算につながる力です。</p>
+      </div>
+      <div class="card">
+        <div class="tag">工夫 ②</div>
+        <h3>スモールステップ</h3>
+        <p>いきなり難しい問題は出しません。タイルで数の量をつかむ → くり上がりのない計算 → くり上がり・くり下がりのある計算、と段差を小さく刻みます。つまずいたら、1つ前の段に戻ればいいだけです。</p>
+      </div>
+      <div class="card">
+        <div class="tag">工夫 ③</div>
+        <h3>くり返して、自分のペースで</h3>
+        <p>1回できたら終わりではなく、3回クリアで「ほんとうのクリア」になる仕組みにしました。くり返すほど速く・確かになります。途中で疲れたらチェックポイントで区切って休めるので、終わりどころは子ども自身が決められます。</p>
+      </div>
+    </div>
+
+    <p class="src-note">
+      考え方の土台は、大江浩光氏『特別支援教育玉手箱』の実践を参考にしました。
+      元の実践や資料は <a href="https://ooe.synapse.kagoshima.jp/" target="_blank" rel="noopener">「特別支援教育玉手箱」公式サイト</a> で読めます。
+    </p>
+  </section>
+
+  <!-- 参考資料 -->
+  <section id="refs">
+    <div class="sec-head"><span class="no">参考</span><h2>参考資料</h2></div>
+    <p class="sec-sub">この森の考え方の出どころと、もっと深く知りたい人向けの資料です。いずれも外部サイトへのリンクです。</p>
+    <div class="refs">
+      <ul>
+        <li><b>大江浩光氏「特別支援教育玉手箱」</b> ― 考え方の土台になった実践サイト。元の無料Webアプリ、プリント、記録シート（Excel）、教材・授業ネタ、講演の案内もこちらにあります。<a href="https://ooe.synapse.kagoshima.jp/" target="_blank" rel="noopener">公式サイトを開く ↗</a></li>
+        <li><b>著書『完全習得ワーク さんすう』</b>（税込2,420円） ― 小1算数の全単元をスモールステップのプリントで学ぶ本。あんざんレースのステージ構成の土台です。</li>
+        <li><b>著書『ひらがな読み書きの本』</b>（税込2,420円） ― ひらがなの読み書きを、イラストとゲームで系統的に学ぶ本。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+      できたの森 ― 子どものための学習ゲームのポータル（個人運営）。
+      考え方の土台は、大江浩光氏『特別支援教育玉手箱』の実践を参考にしました（<a href="https://ooe.synapse.kagoshima.jp/" target="_blank" rel="noopener">元サイト</a>）。
+      ゲームの仕様・デザイン・キャラクターは、この森のオリジナルです。
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Scroll-spy for the sticky nav
+  (function () {
+    var links = document.querySelectorAll('#navLinks a[href^="#"]');
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var sections = document.querySelectorAll('main section[id]');
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            links.forEach(function (a) { a.classList.remove('active'); });
+            var link = map[e.target.id];
+            if (link) link.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      sections.forEach(function (s) { obs.observe(s); });
+    }
+  })();
+</script>
+</body>
+</html>
