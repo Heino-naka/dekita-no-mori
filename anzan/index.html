@@ -959,7 +959,7 @@ function finishGame(){
   else tone(784,0,0.3,"triangle",0.14);
 }
 function showPartial(){
-  $("resultCard").innerHTML='<div style="font-size:60px">🚩</div><h3 style="margin:4px 0">'+G.idx+'もんまで がんばった！</h3><p class="stat">'+(save.hideTimer?'':'<span class="nb">ここまで へいきん '+(totalSec()/Math.max(G.idx,1)).toFixed(2)+'びょう／問</span><br>')+'<span class="nb">🔥 さいだい '+G.maxCombo+'コンボ</span> ・ <span style="color:var(--gray);font-size:13px">まちがい '+G.mistakes+'回</span></p><p style="font-weight:700">つぎは もうすこし 先まで いけるかも。</p>';
+  $("resultCard").innerHTML='<div style="font-size:60px">🚩</div><h3 style="margin:4px 0">'+G.idx+'もんまで がんばった！</h3><p class="stat">'+(save.hideTimer?'':'<span class="nb">ここまで へいきん '+(totalSec()/Math.max(G.idx,1)).toFixed(2)+'びょう／問</span><br>')+'<span style="color:var(--gray);font-size:13px">まちがい '+G.mistakes+'回</span></p><p style="font-weight:700">つぎは もうすこし 先まで いけるかも。</p>';
   $("retryBtn").textContent="もういちど（おなじモード）";
   show("scr-result");
 }
