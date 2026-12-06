@@ -101,7 +101,62 @@ h2{font-size:17px;margin:0 0 10px}
 .coinup{font-weight:800;color:#b96f00;font-size:17px}
 @media (prefers-color-scheme: dark){.coinup{color:#ffc95e}}
 /* gacha */
-.gachaItem{font-size:56px;text-align:center}
+.ghint{font-weight:800;color:var(--green-d);min-height:24px;margin:8px 0 2px;font-size:15px}
+@media (prefers-color-scheme: dark){.ghint{color:#8fd0a8}}
+.machine{width:230px;margin:2px auto 4px;user-select:none;-webkit-user-select:none}
+.dome{position:relative;height:148px;border:4px solid #9db8a4;border-bottom:none;border-radius:115px 115px 10px 10px;background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(190,225,255,.35) 55%,rgba(255,255,255,.15));overflow:hidden}
+@media (prefers-color-scheme: dark){.dome{border-color:#4a6350;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(120,160,220,.12))}}
+.dcap{position:absolute;width:30px;height:30px;border-radius:50%;box-shadow:inset -4px -5px 0 rgba(0,0,0,.13)}
+.dcap::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;background:rgba(255,255,255,.55)}
+.dome.mixing .dcap{animation:dcapjump .42s ease-in-out infinite alternate}
+@keyframes dcapjump{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(-17px) rotate(26deg)}}
+.mbody{background:linear-gradient(#e2574c,#c93a30);border-radius:14px;padding:12px 14px 14px;box-shadow:0 5px 0 #9e2b23}
+.dialwrap{display:flex;align-items:center;justify-content:center}
+.dial{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#c9ced6 72%);border:3px solid #8f97a3;position:relative;flex:0 0 74px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.dial .grip{position:absolute;left:50%;top:7px;width:14px;height:27px;margin-left:-7px;border-radius:8px;background:#5a6270}
+.dial.spinning{animation:dialspin .85s cubic-bezier(.3,.7,.4,1)}
+@keyframes dialspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.slot{margin-top:12px;background:#7e1f19;border-radius:10px;min-height:66px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:6px;box-shadow:inset 0 4px 9px rgba(0,0,0,.5)}
+.slotlabel{position:absolute;top:4px;left:0;right:0;text-align:center;color:#ffd9d4;font-size:11px;font-weight:700;letter-spacing:.18em;pointer-events:none}
+.machine.shaking{animation:mshake .12s linear infinite}
+.machine.shakingbig{animation:mshake .09s linear infinite}
+@keyframes mshake{0%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(-2px,1px) rotate(-.7deg)}50%{transform:translate(2px,-1px) rotate(.7deg)}75%{transform:translate(-1px,-1px) rotate(-.4deg)}100%{transform:translate(1px,1px) rotate(.4deg)}}
+.capsule{--c1:#ef6461;--c2:#f2f2f2;width:46px;height:46px;border-radius:50%;position:relative;background:linear-gradient(to bottom,var(--c1) 0 47%,var(--c2) 53% 100%);box-shadow:inset -5px -6px 0 rgba(0,0,0,.15),0 2px 4px rgba(0,0,0,.3);cursor:pointer;flex:0 0 auto}
+.capsule::after{content:"";position:absolute;top:6px;left:9px;width:12px;height:8px;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-25deg)}
+.capsule.r2{--c1:#9a7fe0;--c2:#e3e3f0}
+.capsule.r3{--c1:#f7b733;--c2:#ffedb5;box-shadow:0 0 15px 4px rgba(255,190,40,.85),inset -5px -6px 0 rgba(0,0,0,.15)}
+.capsule.dropping{animation:capdrop .55s cubic-bezier(.3,.6,.5,1)}
+@keyframes capdrop{0%{transform:translateY(-72px) scale(.7);opacity:0}30%{opacity:1}55%{transform:translateY(0) scale(1)}72%{transform:translateY(-13px)}88%{transform:translateY(0)}94%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+.capsule.waiting{animation:capbob .6s ease-in-out 4 alternate}
+@keyframes capbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
+.tray:empty{display:none}
+.tray .capsule{width:42px;height:42px}
+.tray .capsule.opened{opacity:.5;filter:grayscale(.5)}
+/* capsule open overlay */
+.overlay.center{align-items:center;justify-content:center;overflow:hidden}
+.rays{position:absolute;inset:-45%;display:none;background:repeating-conic-gradient(from 0deg,rgba(255,215,80,.32) 0 10deg,transparent 10deg 20deg);animation:rayspin 7s linear infinite}
+.rays.on{display:block}
+.rays.faint{opacity:.45}
+.rays.strong{background:repeating-conic-gradient(from 0deg,rgba(255,200,40,.6) 0 12deg,rgba(255,255,255,.14) 12deg 24deg)}
+@keyframes rayspin{to{transform:rotate(360deg)}}
+.openbox{position:relative;text-align:center;padding:10px}
+.bigcap{--c1:#ef6461;position:relative;width:150px;height:150px;margin:0 auto}
+.bigcap .half{position:absolute;left:0;width:150px;height:75px;transition:transform .38s cubic-bezier(.3,1.4,.5,1);z-index:2}
+.bigcap .top{top:0;border-radius:75px 75px 0 0;background:var(--c1);box-shadow:inset -8px -4px 0 rgba(0,0,0,.12)}
+.bigcap .bot{bottom:0;border-radius:0 0 75px 75px;background:#f4f4f4;box-shadow:inset -8px 4px 0 rgba(0,0,0,.08)}
+.bigcap.r2 .top{background:linear-gradient(135deg,#f0f0fa,#9a7fe0)}
+.bigcap.r3 .top{background:linear-gradient(135deg,#ffe98a,#f5a623);box-shadow:0 0 34px 10px rgba(255,200,40,.8),inset -8px -4px 0 rgba(0,0,0,.12)}
+.bigcap .prize{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1) .08s;z-index:1}
+.bigcap.open .top{transform:translateY(-60px) rotate(-16deg)}
+.bigcap.open .bot{transform:translateY(60px) rotate(10deg)}
+.bigcap.open .prize{transform:scale(1)}
+.bigcap.tremble{animation:shk .1s linear infinite}
+.openStars{color:#ffd94d;font-size:19px;letter-spacing:3px;min-height:26px;margin-top:16px;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.openName{color:#fff;font-weight:800;font-size:22px;min-height:30px;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.openHint{color:rgba(255,255,255,.85);font-size:13px;margin-top:8px}
+#goldFlash{position:fixed;inset:0;background:radial-gradient(circle,#fff6c9,#ffd94d);opacity:0;pointer-events:none;z-index:60;transition:opacity .16s}
+#goldFlash.on{opacity:.92}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cell{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
 .cell .emo{font-size:40px}
@@ -172,10 +227,19 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
     <button class="backbtn" data-home>← もどる</button>
     <header class="top"><div class="brand"><b>ガチャ</b><small>コインで あそぼう</small></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinGacha">0</span></div></header>
     <div class="card" style="text-align:center">
-      <div class="gachaItem">🎰</div>
+      <div class="machine" id="machine" role="button" aria-label="ガチャマシン">
+        <div class="dome" id="dome"></div>
+        <div class="mbody">
+          <div class="dialwrap"><div class="dial" id="dial"><div class="grip"></div></div></div>
+          <div class="slot" id="slot"><div class="slotlabel">とりだしぐち</div></div>
+        </div>
+      </div>
+      <div class="tray" id="tray"></div>
+      <div class="ghint" id="gachaHint"></div>
+      <div id="gachaStage"></div>
       <p style="font-weight:700;line-height:1.7">ぜんぶで 18しゅるい。<br>★3が でたら すごい！<br><span style="color:var(--muted);font-size:13px">かぶったら おまけコイン +5まい</span></p>
-      <button class="bigbtn amber" id="pull1">1かい ひく（30まい）</button>
-      <button class="bigbtn" id="pull10">10かい まとめて（300まい）</button>
+      <button class="bigbtn amber" id="pull1">1かい まわす（30まい）</button>
+      <button class="bigbtn" id="pull10">10かい まわす（300まい）</button>
       <div class="note" id="gachaMsg" style="text-align:center"></div>
     </div>
     <div id="gachaResult"></div>
@@ -221,6 +285,18 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
   </div>
 </div>
 
+<!-- CAPSULE OPEN -->
+<div class="overlay center" id="openOverlay">
+  <div class="rays" id="rays"></div>
+  <div class="openbox">
+    <div class="bigcap" id="bigCap"><div class="prize" id="capPrize"></div><div class="half top"></div><div class="half bot"></div></div>
+    <div class="openStars" id="openStars"></div>
+    <div class="openName" id="openName"></div>
+    <div class="openHint">タップで とじる</div>
+  </div>
+</div>
+<div id="goldFlash"></div>
+
 <footer>できたの森 ｜ あんざんレース<br>きろく・コイン・コレクションは この たんまつ（ブラウザ）の 中にだけ ほぞんされます。</footer>
 
 <script>
@@ -244,11 +320,11 @@ function fmt(s){ return s==null?"—":s.toFixed(1)+"びょう"; }
 /* ---------- problem generators ---------- */
 function genTile(n){ var out=[]; for(var i=0;i<n;i++) out.push({type:"tile",ans:ri(0,10)}); return out; }
 function genAdd1(n){ var out=[]; while(out.length<n){ var a=ri(1,8), b=ri(1,9-a); if(Math.random()<0.45) b=1; if(b<1) b=1; if(a+b>9) continue; out.push({type:"eq",a:a,op:"+",b:b,ans:a+b}); } return out; }
-function genAdd2(n){ var out=[]; while(out.length<n){ var at=ri(1,7),au=ri(0,9),bt=ri(0,8-at),bu=ri(0,9-au); var a=at*10+au,b=bt*10+bu; if(b<2) continue; out.push({type:"eq",a:a,op:"+",b:b,ans:a+b}); } return out; }
+function genAdd2(n){ var out=[]; while(out.length<n){ var ans=ri(7,10); var a=ri(2,ans-2); var b=ans-a; if(b<2) continue; out.push({type:"eq",a:a,op:"+",b:b,ans:ans}); } return out; }
 function genSub1(n){ var out=[]; while(out.length<n){ var a=ri(3,9), b=ri(1,a); out.push({type:"eq",a:a,op:"−",b:b,ans:a-b}); } return out; }
-function genSub2(n){ var out=[]; while(out.length<n){ var at=ri(2,9),au=ri(0,9),bt=ri(1,at),bu=ri(0,au); var a=at*10+au,b=bt*10+bu; if(a-b<=0) continue; out.push({type:"eq",a:a,op:"−",b:b,ans:a-b}); } return out; }
+function genSub2(n){ var out=[]; while(out.length<n){ var au=ri(0,9); var a=10+au; var b; if(Math.random()<0.5){ b=10+ri(0,au); } else { b=au; } if(b<1) continue; var ans=a-b; if(ans<0||ans>10) continue; out.push({type:"eq",a:a,op:"−",b:b,ans:ans}); } return out; }
 function genAddCarry(n){ var out=[]; while(out.length<n){ var a,b; if(Math.random()<0.15){ a=ri(8,9); b=10; } else { a=ri(5,9); b=ri(11-a,9); } if(a+b<11||a+b>19) continue; out.push({type:"eq",a:a,op:"+",b:b,ans:a+b}); } return out; }
-function genSubBorrow(n){ var out=[]; while(out.length<n){ var a=ri(11,19), au=a%10, b=ri(au+1,9); if(b<=au) continue; out.push({type:"eq",a:a,op:"−",b:b,ans:a-b}); } return out; }
+function genSubBorrow(n){ var out=[]; while(out.length<n){ var a=ri(11,19), au=a%10; if(au>=9) continue; var b=ri(au+1,9); if(b<=au) continue; out.push({type:"eq",a:a,op:"−",b:b,ans:a-b}); } return out; }
 
 var STAGES=[
  {id:1,name:"ステージ1 タイル算",short:"タイル算",count:22,animal:"🐤",gen:genTile,pad:"low"},
@@ -277,12 +353,21 @@ function sfxOk(){ tone(880,0,0.12,"sine",0.16); tone(1320,0.07,0.16,"sine",0.16)
 function sfxNg(){ tone(180,0,0.2,"square",0.07); }
 function sfxFanfare(){ [523,659,784,1046,784,1046].forEach(function(f,i){ tone(f,i*0.13,0.28,"triangle",0.18); }); }
 function sfxCoin(){ tone(1568,0,0.1,"square",0.06); tone(2093,0.08,0.2,"square",0.06); }
+/* ノイズ系の効果音（ガシャガシャ・パカッ など） */
+function noiseBurst(t0,dur,freq,vol){ if(!save.sound) return; var c=ac(); if(!c) return; var len=Math.max(1,Math.floor(c.sampleRate*dur)); var buf=c.createBuffer(1,len,c.sampleRate); var d=buf.getChannelData(0); for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*(1-i/len); } var src=c.createBufferSource(); src.buffer=buf; var f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=0.9; var g=c.createGain(); g.gain.value=vol; src.connect(f); f.connect(g); g.connect(c.destination); try{ src.start(c.currentTime+t0); }catch(e){} }
+function sfxGasha(n){ for(var i=0;i<n;i++) noiseBurst(i*0.085+Math.random()*0.02,0.13,900+Math.random()*2200,0.15); noiseBurst(0,0.07,300,0.12); }
+function sfxDrop(){ tone(240,0,0.1,"sine",0.28); tone(130,0.07,0.16,"sine",0.28); noiseBurst(0,0.05,700,0.08); }
+function sfxPaka(){ noiseBurst(0,0.06,2400,0.22); tone(520,0.01,0.07,"square",0.08); }
+function sfxJingle(star){ if(star===1){ tone(784,0,0.12,"triangle",0.16); tone(1046,0.09,0.18,"triangle",0.16); } else if(star===2){ [659,784,988,1318].forEach(function(f,i){ tone(f,i*0.09,0.2,"triangle",0.17); }); } else { [523,659,784,1046,1318,1568,1318,1568].forEach(function(f,i){ tone(f,i*0.12,0.3,"triangle",0.19); }); } }
+/* iPadOS Safari 対応：ユーザー操作の中で AudioContext を生成／resume する */
+function unlockAudio(){ var c=ac(); if(c&&c.state==="suspended"){ try{ var p=c.resume(); if(p&&p.catch) p.catch(function(){}); }catch(e){} } if(save.sound) bgmStart(); }
+["pointerdown","touchend","click"].forEach(function(ev){ document.addEventListener(ev,unlockAudio); });
 var MELODY=[523,587,659,784,659,587,523,587,659,784,880,784,659,587];
 function bgmTick(){ if(!save.sound) return; var f=MELODY[bgmStep%MELODY.length]; bgmStep++; tone(f,0,0.26,"triangle",0.045); if(bgmStep%2===0) tone(f/2,0,0.3,"sine",0.03); }
 function bgmStart(){ if(bgmTimer) return; bgmTimer=setInterval(bgmTick,300); }
 function bgmStop(){ if(bgmTimer){ clearInterval(bgmTimer); bgmTimer=null; } }
 function applySound(){ var label=save.sound?"🔊":"🔇"; document.getElementById("soundBtn").textContent=label; document.getElementById("soundBtn2").textContent=label; if(save.sound){ ac(); bgmStart(); } else bgmStop(); }
-function toggleSound(){ save.sound=!save.sound; persist(); applySound(); }
+function toggleSound(){ save.sound=!save.sound; persist(); applySound(); if(save.sound) unlockAudio(); }
 document.getElementById("soundBtn").addEventListener("click",toggleSound);
 document.getElementById("soundBtn2").addEventListener("click",toggleSound);
 
@@ -470,23 +555,153 @@ function showPartial(){
 document.getElementById("retryBtn").addEventListener("click",function(){ if(G) startGame(G.stage,G.mode); });
 
 /* ---------- gacha ---------- */
-function renderGacha(){ coinDisplays(); var enough1=save.coins>=30, enough10=save.coins>=300; document.getElementById("pull1").disabled=!enough1; document.getElementById("pull10").disabled=!enough10; document.getElementById("gachaMsg").textContent= enough1?"":("あと "+(30-save.coins)+"まいで 1かい ひけます"); }
-function pull(n){
+var GA={busy:false,seq:false,phase:"idle",results:[],bonus:0,opened:0,n:0,caps:[],timers:[]};
+var CAPCOLORS=["#ef6461","#f5a623","#7bc96f","#4aa3df","#ff8fb2","#37b8a5"];
+var DOMECOLORS=["#ef6461","#f5a623","#7bc96f","#4aa3df","#ff8fb2","#b07fe8","#ffd94d","#37b8a5"];
+function later(fn,ms){ var id=setTimeout(fn,ms); GA.timers.push(id); return id; }
+function clearGachaTimers(){ GA.timers.forEach(function(id){ clearTimeout(id); }); GA.timers=[]; }
+function buildDome(){
+  var d=document.getElementById("dome"); if(!d||d.childElementCount) return;
+  var pos=[[8,4],[38,4],[68,4],[98,4],[128,4],[158,4],[188,4],[18,32],[50,32],[82,32],[114,32],[146,32],[176,32],[48,60],[82,60],[116,60],[148,60]];
+  pos.forEach(function(p,i){ var c=document.createElement("div"); c.className="dcap"; c.style.left=p[0]+"px"; c.style.bottom=p[1]+"px"; c.style.background=DOMECOLORS[i%DOMECOLORS.length]; c.style.animationDelay=(i*0.045)+"s"; d.appendChild(c); });
+}
+function renderGacha(){ coinDisplays(); var enough1=save.coins>=30, enough10=save.coins>=300; document.getElementById("pull1").disabled=!enough1||GA.busy; document.getElementById("pull10").disabled=!enough10||GA.busy; document.getElementById("gachaMsg").textContent= enough1?"":("あと "+(30-save.coins)+"まいで 1かい ひけます"); }
+function makeCapsule(r){
+  var d=document.createElement("div"); d.className="capsule r"+r.it.star;
+  if(r.it.star===1) d.style.setProperty("--c1",CAPCOLORS[ri(0,CAPCOLORS.length-1)]);
+  d.setAttribute("role","button"); d.setAttribute("aria-label","カプセル");
+  return d;
+}
+function startPull(n){
+  if(GA.busy) return;
   var cost=n===10?300:30; if(save.coins<cost) return;
-  save.coins-=cost; ac(); sfxCoin();
+  save.coins-=cost; unlockAudio(); sfxCoin();
   var results=[], bonus=0;
-  for(var i=0;i<n;i++){ var it=rollItem(); var owned=!!save.collection[it.id]; if(owned) bonus+=5; save.collection[it.id]=(save.collection[it.id]||0)+1; results.push({it:it,dup:owned}); }
+  for(var i=0;i<n;i++){ var it=rollItem(); var owned=!!save.collection[it.id]; if(owned) bonus+=5; save.collection[it.id]=(save.collection[it.id]||0)+1; results.push({it:it,dup:owned,openedFlag:false}); }
   if(bonus>0) save.coins+=bonus;
-  persist(); coinDisplays(); renderGacha();
-  var html='<div class="card"><h2>けっか'+(bonus>0?'（かぶり おまけ +'+bonus+'まい）':'')+'</h2><div class="grid">';
-  results.forEach(function(r){ html+='<div class="cell'+(r.it.star===3?" rare":"")+'"><div class="emo">'+r.it.emo+'</div><div class="nm">'+r.it.name+(r.dup?' <span class="countb">かぶり</span>':"")+'</div><div class="st">'+"★".repeat(r.it.star)+'</div></div>'; });
+  persist(); coinDisplays();
+  GA.busy=true; GA.seq=false; GA.phase="spin"; GA.results=results; GA.bonus=bonus; GA.opened=0; GA.n=n; GA.caps=[];
+  document.getElementById("gachaResult").innerHTML="";
+  document.getElementById("tray").innerHTML="";
+  document.getElementById("gachaStage").innerHTML="";
+  document.querySelectorAll("#slot .capsule").forEach(function(c){ c.remove(); });
+  renderGacha();
+  var m=document.getElementById("machine"), dome=document.getElementById("dome"), dial=document.getElementById("dial");
+  dial.classList.remove("spinning"); void dial.offsetWidth; dial.classList.add("spinning");
+  m.classList.add(n===10?"shakingbig":"shaking"); dome.classList.add("mixing");
+  sfxGasha(n===10?11:6);
+  document.getElementById("gachaHint").textContent="ガチャガチャ… まわしてるよ！";
+  later(function(){ dropCapsules(); }, n===10?1300:950);
+}
+function dropCapsules(){
+  clearGachaTimers();
+  var m=document.getElementById("machine");
+  m.classList.remove("shaking","shakingbig");
+  document.getElementById("dome").classList.remove("mixing");
+  document.getElementById("dial").classList.remove("spinning");
+  GA.phase="dropped";
+  if(GA.n===1){
+    var slot=document.getElementById("slot");
+    var cap=makeCapsule(GA.results[0]); cap.classList.add("dropping");
+    slot.appendChild(cap); GA.caps[0]=cap;
+    sfxDrop();
+    cap.addEventListener("click",function(ev){ ev.stopPropagation(); openCapsule(0); });
+    later(function(){ cap.classList.add("waiting"); },600);
+    document.getElementById("gachaHint").textContent="カプセルが でてきた！ タップして あけてみよう";
+  } else {
+    var tray=document.getElementById("tray");
+    GA.results.forEach(function(r,i){
+      later(function(){
+        var cap=makeCapsule(r); cap.classList.add("dropping");
+        tray.appendChild(cap); GA.caps[i]=cap;
+        sfxDrop();
+        cap.addEventListener("click",function(){ openCapsule(i); });
+      }, i*110);
+    });
+    later(function(){
+      if(GA.phase!=="dropped") return;
+      document.getElementById("gachaHint").textContent="カプセルが 10こ でてきた！";
+      var b=document.createElement("button"); b.className="bigbtn amber"; b.textContent="ぜんぶ あける";
+      b.addEventListener("click",function(){ if(GA.seq) return; GA.seq=true; b.disabled=true; document.getElementById("gachaHint").textContent="あけているよ…"; openNextSeq(); });
+      document.getElementById("gachaStage").appendChild(b);
+    }, GA.results.length*110+200);
+  }
+}
+function openCapsule(i){
+  var r=GA.results[i]; if(!r||r.openedFlag||openState) return;
+  r.openedFlag=true;
+  if(GA.caps[i]) GA.caps[i].classList.add("opened");
+  showOpenOverlay(r,function(){ GA.opened++; afterOpen(); });
+}
+function openNextSeq(){
+  for(var i=0;i<GA.results.length;i++){ if(!GA.results[i].openedFlag){ openCapsule(i); return; } }
+}
+function afterOpen(){
+  if(GA.opened>=GA.results.length){ finishGacha(); return; }
+  if(GA.seq) later(function(){ openNextSeq(); },200);
+}
+function finishGacha(){
+  GA.busy=false; GA.seq=false; GA.phase="idle";
+  document.getElementById("gachaHint").textContent="";
+  document.getElementById("gachaStage").innerHTML="";
+  var html='<div class="card"><h2>けっか'+(GA.bonus>0?'（かぶり おまけ +'+GA.bonus+'まい）':'')+'</h2><div class="grid">';
+  GA.results.forEach(function(r){ html+='<div class="cell'+(r.it.star===3?" rare":"")+'"><div class="emo">'+r.it.emo+'</div><div class="nm">'+r.it.name+(r.dup?' <span class="countb">かぶり</span>':"")+'</div><div class="st">'+"★".repeat(r.it.star)+'</div></div>'; });
   html+="</div></div>";
   document.getElementById("gachaResult").innerHTML=html;
-  if(results.some(function(r){return r.it.star===3;})){ confetti(false); sfxFanfare(); }
+  renderGacha();
 }
-document.getElementById("pull1").addEventListener("click",function(){ pull(1); });
-document.getElementById("pull10").addEventListener("click",function(){ pull(10); });
-document.getElementById("goGacha").addEventListener("click",function(){ renderGacha(); document.getElementById("gachaResult").innerHTML=""; show("scr-gacha"); });
+/* カプセルを開ける演出 */
+var openState=null;
+function showOpenOverlay(r,done){
+  var ov=document.getElementById("openOverlay"), cap=document.getElementById("bigCap"), rays=document.getElementById("rays");
+  cap.className="bigcap r"+r.it.star;
+  if(r.it.star===1) cap.style.setProperty("--c1",CAPCOLORS[ri(0,CAPCOLORS.length-1)]); else cap.style.removeProperty("--c1");
+  document.getElementById("capPrize").textContent=r.it.emo;
+  document.getElementById("openName").textContent="";
+  document.getElementById("openStars").textContent="";
+  rays.className="rays on"+(r.it.star===3?" strong":(r.it.star===1?" faint":""));
+  ov.classList.add("on");
+  openState={done:done,opened:false,closed:false};
+  var trembleMs=r.it.star===3?550:(r.it.star===2?220:120);
+  if(r.it.star===3) cap.classList.add("tremble");
+  later(function(){
+    if(!openState) return;
+    cap.classList.remove("tremble"); cap.classList.add("open");
+    openState.opened=true;
+    sfxPaka(); sfxJingle(r.it.star);
+    document.getElementById("openName").textContent=r.it.name+(r.dup?"（かぶり）":"");
+    document.getElementById("openStars").textContent="★".repeat(r.it.star);
+    if(r.it.star===3) flashGold();
+    confetti(r.it.star===3);
+    later(function(){ closeOpenOverlay(); }, r.it.star===3?2100:1350);
+  }, trembleMs);
+}
+function flashGold(){ var f=document.getElementById("goldFlash"); f.classList.add("on"); setTimeout(function(){ f.classList.remove("on"); },240); setTimeout(function(){ f.classList.add("on"); },400); setTimeout(function(){ f.classList.remove("on"); },620); }
+function closeOpenOverlay(){
+  if(!openState||openState.closed) return;
+  openState.closed=true;
+  document.getElementById("openOverlay").classList.remove("on");
+  document.getElementById("rays").className="rays";
+  var d=openState.done; openState=null;
+  if(d) d();
+}
+document.getElementById("openOverlay").addEventListener("click",function(){ if(openState&&openState.opened) closeOpenOverlay(); });
+function cancelGacha(){
+  clearGachaTimers();
+  GA.busy=false; GA.seq=false; GA.phase="idle"; GA.results=[];
+  if(openState) openState.done=null;
+  openState=null;
+  document.getElementById("openOverlay").classList.remove("on");
+  document.getElementById("rays").className="rays";
+  var m=document.getElementById("machine");
+  m.classList.remove("shaking","shakingbig");
+  document.getElementById("dome").classList.remove("mixing");
+  document.getElementById("dial").classList.remove("spinning");
+}
+document.getElementById("pull1").addEventListener("click",function(){ startPull(1); });
+document.getElementById("pull10").addEventListener("click",function(){ startPull(10); });
+document.getElementById("machine").addEventListener("click",function(){ if(GA.busy&&GA.phase==="spin") dropCapsules(); });
+document.getElementById("goGacha").addEventListener("click",function(){ cancelGacha(); renderGacha(); document.getElementById("gachaResult").innerHTML=""; document.getElementById("tray").innerHTML=""; document.getElementById("gachaStage").innerHTML=""; document.getElementById("gachaHint").textContent=""; document.querySelectorAll("#slot .capsule").forEach(function(c){ c.remove(); }); buildDome(); show("scr-gacha"); });
 
 /* ---------- zukan ---------- */
 function renderZukan(){
@@ -502,8 +717,8 @@ function renderZukan(){
   });
 }
 document.getElementById("goZukan").addEventListener("click",function(){ renderZukan(); show("scr-zukan"); });
-document.getElementById("goZukan2").addEventListener("click",function(){ renderZukan(); show("scr-zukan"); });
-document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click",function(){ renderHome(); show("scr-home"); }); });
+document.getElementById("goZukan2").addEventListener("click",function(){ cancelGacha(); renderZukan(); show("scr-zukan"); });
+document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click",function(){ cancelGacha(); renderHome(); show("scr-home"); }); });
 
 /* keyboard support */
 document.addEventListener("keydown",function(e){
@@ -515,7 +730,7 @@ document.addEventListener("keydown",function(e){
 
 /* init */
 renderHome();
-document.addEventListener("pointerdown",function(){ if(save.sound){ ac(); bgmStart(); } },{once:true});
+buildDome();
 </script>
 </body>
 </html>
