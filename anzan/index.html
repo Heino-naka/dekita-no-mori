@@ -146,9 +146,18 @@ h2{font-size:17px;margin:0 0 10px}
 @keyframes capdrop{0%{transform:translateY(-72px) scale(.7);opacity:0}30%{opacity:1}55%{transform:translateY(0) scale(1)}72%{transform:translateY(-13px)}88%{transform:translateY(0)}94%{transform:translateY(-5px)}100%{transform:translateY(0)}}
 .capsule.waiting{animation:capbob .6s ease-in-out 4 alternate}
 @keyframes capbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
+.tray{display:grid;grid-template-columns:repeat(5,58px);gap:8px;justify-content:center;margin:10px 0 0}
+.tray .capsule{justify-self:center;align-self:center}
+.rv{position:relative;width:58px;height:66px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:rvpop .45s cubic-bezier(.2,1.4,.4,1)}
+.rv .re{font-size:30px;line-height:1.1}
+.rv .rs{font-size:10px;color:var(--amber);line-height:1}
+.rv.r2{border-color:#9a7fe0;background:#f1ecfc}
+.rv.r3{border-color:#f7b733;background:#fff4d2;box-shadow:0 0 14px 3px rgba(255,190,40,.7)}
+.rv.dup::after{content:"かぶり";position:absolute;top:-6px;right:-4px;font-size:9px;font-weight:800;background:var(--gray);color:#fff;border-radius:999px;padding:1px 5px}
+@keyframes rvpop{0%{transform:scale(.4) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0)}}
+@media (prefers-color-scheme: dark){.rv.r2{background:#2b2342}.rv.r3{background:#4a3a12}}
+@media (prefers-reduced-motion: reduce){.rv{animation:none}}
 .tray:empty{display:none}
-.tray .capsule{width:42px;height:42px}
 .tray .capsule.opened{opacity:.5;filter:grayscale(.5)}
 /* capsule open overlay */
 .overlay.center{align-items:center;justify-content:center;overflow:hidden}
@@ -202,6 +211,19 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 .ready.r2{color:#e8930c}
 @keyframes rdy{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 @media (prefers-color-scheme: dark){.ready{color:#8fd0a8}.ready.r2{color:#ffc95e}}
+/* あそび方 */
+.howto h2{margin:0 0 8px}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.how li{display:flex;gap:10px;align-items:flex-start;text-align:left}
+.how .n{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.how b{display:block;font-size:15.5px;line-height:1.5}
+.how li span:not(.n){display:block;font-size:13px;color:var(--muted);line-height:1.55;margin-top:1px}
+/* タイマー ミニボタン */
+.modehead{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2px}
+.modehead h3{margin:0}
+.tmini{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 11px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:800;line-height:1}
+.tmini .ic{font-size:14px}
+.tmini[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 /* せってい スイッチ */
 .switchrow{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 14px;margin-bottom:10px;text-align:left}
 .switchrow .tx{flex:1;min-width:0}
@@ -279,7 +301,15 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
       <button class="bigbtn amber" id="goGacha">🎁 ガチャ</button>
       <button class="bigbtn sub" id="goZukan">📖 もりの ずかん</button>
     </div>
-    <p class="note">あそびかた： 3・2・1で スタート。もんだいに こたえると 車が すすみます。1もん へいきん 2.7びょう いないで ゴールすると クリア！ まちがえると +1びょう。3かい クリアすると ほんとうの クリアです。れんぞくで せいかいすると コンボ！ ガチャで あつめた はな・き・どうぶつは「じぶんの もり」に ならびます。</p>
+    <div class="card howto">
+      <h2>📘 あそび方</h2>
+      <ol class="how">
+        <li><span class="n">1</span><div><b>3・2・1で スタート</b><span>問題に こたえると 車が すすみます。</span></div></li>
+        <li><span class="n">2</span><div><b>1問 へいきん 2.7びょう いないで ゴール → クリア！</b><span>まちがえると +1びょう。</span></div></li>
+        <li><span class="n">3</span><div><b>3回 クリアで「ほんとうの クリア」</b><span>どうぶつが なかまに なって、王冠が つくよ。</span></div></li>
+        <li><span class="n">4</span><div><b>コインで ガチャを まわそう</b><span>あつめた はな・き・どうぶつは「じぶんの もり」に ならびます。</span></div></li>
+      </ol>
+    </div>
   </section>
 
   <!-- PLAY -->
@@ -366,11 +396,10 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 <!-- MODE SELECT -->
 <div class="overlay" id="modeOverlay">
   <div class="sheet">
-    <h3 id="modeStageName">ステージ</h3>
+    <div class="modehead"><h3 id="modeStageName">ステージ</h3><button class="tmini" id="timerSwitch" aria-pressed="false" aria-label="タイマーの ひょうじ"><span class="ic">⏱</span><span id="timerSwitchTx">OFF</span></button></div>
     <p class="note" id="modeStageMeta" style="text-align:center"></p>
     <button class="modebtn" id="modePractice"><b>🏳️ れんしゅう</b><span id="modePracticeTx">チェックポイントあり。</span></button>
     <button class="modebtn" id="modeChallenge"><b>🏁 きろくに ちょうせん</b><span>チェックポイントなしで さいごまで とおし。はやく ゴールすると コインが ばいになります。</span></button>
-    <div class="switchrow"><div class="tx"><b>⏱ タイマーを ひょうじする</b><span id="timerSwitchTx"></span></div><button class="switch" id="timerSwitch" role="switch" aria-checked="false" aria-label="タイマーを ひょうじする"></button></div>
     <button class="bigbtn sub" id="modeCancel">やめる</button>
   </div>
 </div>
@@ -763,7 +792,7 @@ function openMode(st){
   $("modePracticeTx").textContent="チェックポイントあり。とちゅうで やめる／つづけるを えらべます。チェックポイントごとに コイン +"+cpCoin(st)+"まい。";
   renderTimerSwitch(); $("modeOverlay").classList.add("on");
 }
-function renderTimerSwitch(){ $("timerSwitch").setAttribute("aria-checked",save.hideTimer?"false":"true"); $("timerSwitchTx").textContent=save.hideTimer?"いま：かくしています（おわると タイムが みられるよ）":"いま：ひょうじしています"; }
+function renderTimerSwitch(){ var on=!save.hideTimer; $("timerSwitch").setAttribute("aria-pressed",on?"true":"false"); $("timerSwitchTx").textContent=on?"ON":"OFF"; }
 $("timerSwitch").addEventListener("click",function(){ save.hideTimer=!save.hideTimer; persist(); renderTimerSwitch(); });
 $("modeCancel").addEventListener("click",function(){ $("modeOverlay").classList.remove("on"); });
 $("modePractice").addEventListener("click",function(){ $("modeOverlay").classList.remove("on"); startGame(selStage,"practice"); });
@@ -1085,13 +1114,29 @@ function dropCapsules(){
         cap.addEventListener("click",function(){ openCapsule(i); });
       }, i*110);
     });
+    /* 10れん：ぜんぶ いっぺんに ぱかっ。★1→★2→★3の じゅんで もりあげる */
     later(function(){
       if(GA.phase!=="dropped") return;
-      $("gachaHint").textContent="カプセルが 10こ でてきた！";
-      var b=document.createElement("button"); b.className="bigbtn amber"; b.textContent="ぜんぶ あける";
-      b.addEventListener("click",function(){ if(GA.seq) return; GA.seq=true; b.disabled=true; $("gachaHint").textContent="あけているよ…"; openNextSeq(); });
-      $("gachaStage").appendChild(b);
-    }, GA.results.length*110+200);
+      $("gachaHint").textContent="ぜんぶ いっしょに あけるよ！";
+      var order=GA.results.map(function(r,i){ return i; }).sort(function(a,b){ return GA.results[a].it.star-GA.results[b].it.star||a-b; });
+      var t=350;
+      order.forEach(function(i,k){
+        var r=GA.results[i], star=r.it.star;
+        if(k>0){ var pv=GA.results[order[k-1]].it.star; t+= star>pv ? 550 : 0; }
+        later(function(){
+          var cap=GA.caps[i]; if(!cap) return;
+          var tile=document.createElement("div");
+          tile.className="rv r"+star+(r.dup?" dup":"");
+          tile.innerHTML='<span class="re">'+r.it.emo+'</span><span class="rs">'+"★".repeat(star)+'</span>';
+          tile.setAttribute("aria-label",r.it.name+" ★"+star);
+          cap.replaceWith(tile); GA.caps[i]=tile; r.openedFlag=true;
+          sfxPaka(); if(star>=2) sfxJingle(star);
+          if(star===3) confetti(false);
+        },t);
+        t+= star===3?420:(star===2?240:130);
+      });
+      later(function(){ GA.opened=GA.results.length; finishGacha(); }, t+900);
+    }, GA.results.length*110+250);
   }
 }
 function openCapsule(i){
