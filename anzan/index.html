@@ -211,6 +211,23 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 .ready.r2{color:#e8930c}
 @keyframes rdy{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 @media (prefers-color-scheme: dark){.ready{color:#8fd0a8}.ready.r2{color:#ffc95e}}
+/* ふくしゅう：コインの ひょうじ（みぎはし たて 1れつ 10こ。うえから へる） */
+.playbody{display:flex;gap:8px;align-items:stretch}
+.pmain{flex:1;min-width:0}
+.coinside{flex:0 0 58px;display:none;flex-direction:row-reverse;gap:4px;justify-content:flex-start;padding:8px 4px;margin:12px 0 0;border-radius:18px;background:var(--soft);border:2px solid var(--line);cursor:pointer;touch-action:manipulation;position:relative}
+.playbody.rvw .coinside{display:flex}
+.ccol{flex:0 0 24px;display:grid;grid-template-rows:repeat(10,1fr);justify-items:center;align-items:center}
+.coin{grid-column:1;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f6c443 55%,#d99a12);border:2px solid #c98a0c;box-shadow:inset 0 -2px 0 rgba(150,90,0,.25),0 2px 2px rgba(0,0,0,.2)}
+/* ふえる：うえから ふってくる ／ へる：うえへ ぴょんと とんでいく */
+.coin.add{animation:cfall .55s cubic-bezier(.3,.1,.6,1) both;border-color:#4aa86a}
+.coin.out{animation:cjump .5s cubic-bezier(.2,.7,.4,1) forwards;z-index:3}
+@keyframes cfall{0%{transform:translateY(var(--fy,-200px));opacity:0}12%{opacity:1}68%{transform:translateY(0)}82%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+@keyframes cjump{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-16px) scale(1.12,.92)}100%{transform:translateY(-190px) rotate(200deg) scale(.55);opacity:0}}
+.coin.ghost{background:none;box-shadow:none;border:2px dashed #c98a0c;opacity:0;animation:cghost .5s .25s forwards}
+@keyframes cghost{to{opacity:.4}}
+@media (prefers-reduced-motion: reduce){.coin.add{animation:none}.coin.out{animation:none;opacity:0}.coin.ghost{animation:none;opacity:.4}}
+.stage.review{border-style:dashed}
+.stage.review.off{opacity:.55}
 /* あそび方 */
 .howto h2{margin:0 0 8px}
 .how{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -327,6 +344,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
     <div class="qmeta"><span class="qcount" id="qcount">0 / 0問</span><span class="miss" id="missInfo"></span></div>
     <div class="remain" id="remainInfo"></div>
     <div class="timer" id="timerInfo" style="min-height:1.3em">0.0びょう</div>
+    <div class="playbody" id="playbody"><div class="pmain">
     <div class="qcard" id="qcard">
       <div class="cbanner" id="cBanner" aria-live="polite"></div>
       <div class="ready" id="readyText" style="display:none" aria-live="assertive"></div>
@@ -334,6 +352,9 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
       <div class="equation" id="equation" style="display:none"></div>
     </div>
     <div class="pad" id="pad"></div>
+    </div>
+    <div class="coinside" id="coinSide" role="button" aria-label="コインの うごきを もういちど みる"></div>
+    </div>
   </section>
 
   <!-- GACHA -->
@@ -467,6 +488,8 @@ var ECON={
   /* じぶんの もり：なかま（ずかん）＋ クリアした ステージの かずで そだつ */
   forest:{thresholds:[0,6,14,24,34],names:["たねの もり","めばえの もり","わかばの もり","しげる もり","ゆたかな もり"],gift:[0,20,30,40,60]},
   /* クリアの めやす（1もん へいきん びょう）※ぜんステージ きょうつう */
+  /* ふくしゅう：さいごまで やりきったときの コイン */
+  reviewDone:10,
   clearAvg:2.7
 };
 
@@ -519,6 +542,7 @@ if(typeof save.sound!=="boolean") save.sound=true;
 if(!save.pity) save.pity={};
 if(!save.bonus) save.bonus={};
 if(!save.seen) save.seen={};
+if(!save.miss) save.miss={};
 if(typeof save.forestLv!=="number") save.forestLv=0;
 if(typeof save.hideTimer!=="boolean") save.hideTimer=true;
 if(save.tv!==2){ save.hideTimer=true; save.tv=2; }
@@ -632,6 +656,15 @@ function sfxCombo(n){
 /* 3・2・1（ぴっ・ぴっ・ぴっ）→ スタート！（たかい おと） */
 function sfxCount(n){ bell(n===1?523.25:(n===2?466.16:415.3),0,0.3,0.13); }
 function sfxGo(){ bell(784,0,0.4,0.17); bell(1175,0.02,0.45,0.1); tone(523,0,0.35,"triangle",0.08); }
+/* コインが ふえる／へる：1まいごとに おとが だんだん たかくなる */
+function sfxStep(k,add){
+  var sc=[0,2,4,7,9], n=Math.min(k,14), f=392*Math.pow(2,(sc[n%5]+12*Math.floor(n/5))/12);
+  if(add){ /* ふってきて チャリン（ちゃくちするころに なる） */
+    var t=0.36; tone(f*2,t,0.16,"triangle",0.11); tone(f*3.02,t+0.01,0.1,"sine",0.07); tone(f*4.1,t+0.02,0.07,"sine",0.04); noiseBurst(t,0.03,4200,0.05);
+  } else { /* ぴょん：うえへ はねる */
+    glide(f*0.8,f*1.7,0,0.2,"sine",0.16); tone(f*3,0.02,0.06,"sine",0.04);
+  }
+}
 function sfxFanfare(){ [523,659,784,1046,784,1046].forEach(function(f,i){ tone(f,i*0.13,0.28,"triangle",0.18); }); }
 function sfxCoin(){ tone(1568,0,0.1,"square",0.06); tone(2093,0.08,0.2,"square",0.06); }
 function sfxGasha(n){ for(var i=0;i<n;i++) noiseBurst(i*0.085+Math.random()*0.02,0.13,900+Math.random()*2200,0.15); noiseBurst(0,0.07,300,0.12); }
@@ -778,6 +811,10 @@ function renderHome(){
     b.addEventListener("click",function(){ openMode(st); });
     list.appendChild(b);
   });
+  var rb=document.createElement("button"), ok=hasMiss(); rb.className="stage review"+(ok?"":" off");
+  rb.innerHTML='<div class="animal">📒</div><div class="info"><div class="name">ふくしゅう</div><div class="meta">'+(ok?'コインを見ながらふくしゅうしよう！':'まちがえた もんだいが たまると つかえるよ')+'</div></div>';
+  rb.addEventListener("click",function(){ if(hasMiss()) startReview(); });
+  list.appendChild(rb);
   var bests=STAGES.map(function(st){ return stageSave(st.id).best; });
   if(bests.every(function(x){ return x!=null; })){ var avg=bests.reduce(function(a,b){return a+b;},0)/7; $("anzanTimeCard").style.display="block"; $("anzanTimeVal").textContent=avg.toFixed(1)+" びょう"; }
   else $("anzanTimeCard").style.display="none";
@@ -803,12 +840,12 @@ function cpInterval(st){ return st.count>=36?12:10; }
 function elapsedSec(){ if(!G) return 0; var now=G.paused?G.pauseStart:performance.now(); return (now-G.startAt-G.pausedTotal)/1000; }
 function totalSec(){ return elapsedSec()+G.mistakes*1.0; }
 
-function missText(){ return G.mistakes>0?("まちがい "+G.mistakes+"回"+(save.hideTimer?"":"（+"+G.mistakes+"びょう）")):""; }
+function missText(){ return G.mistakes>0?("まちがい "+G.mistakes+"回"+((save.hideTimer||G.mode==="review")?"":"（+"+G.mistakes+"びょう）")):""; }
 function setTimerText(){
   if(!G||G.finished) return;
   var el=$("timerInfo");
-  if(!G.ready){ el.textContent=save.hideTimer?"":"じゅんび…"; return; }
-  el.textContent=save.hideTimer?"":(totalSec().toFixed(1)+"びょう（まちがい ペナルティ こみ）");
+  if(!G.ready){ el.textContent=(save.hideTimer||G.mode==="review")?"":"じゅんび…"; return; }
+  el.textContent=(save.hideTimer||G.mode==="review")?"":(totalSec().toFixed(1)+"びょう（まちがい ペナルティ こみ）");
 }
 /* 3・2・1 →「スタート！」。スタートで もんだいが でて、じかんが うごきはじめる */
 function startGame(st,mode){
@@ -816,7 +853,7 @@ function startGame(st,mode){
   G={stage:st,mode:mode,problems:st.gen(st.count),idx:0,mistakes:0,startAt:0,pausedTotal:0,paused:false,pauseStart:0,cpPaid:{},finished:false,ready:false,cd:[]};
   var me=G;
   $("playStageName").textContent=st.name;
-  $("playModeName").textContent=mode==="practice"?"れんしゅう":"きろくに ちょうせん";
+  $("playModeName").textContent=mode==="practice"?"れんしゅう":(mode==="review"?"コインを見ながらふくしゅうしよう！":"きろくに ちょうせん");
   buildPad(st); buildFlags(); show("scr-play"); coinDisplays();
   $("fill").style.width="0%"; $("car").style.left="2%";
   $("qcount").textContent="0 / "+st.count+"問"; $("missInfo").textContent=""; $("remainInfo").textContent="あと "+st.count+"もんで ゴール";
@@ -824,12 +861,14 @@ function startGame(st,mode){
   setTimerText();
   if(timerInt) clearInterval(timerInt);
   timerInt=setInterval(setTimerText,100);
+  var isRv=(mode==="review"), pb=$("playbody"); pb.classList.toggle("rvw",isRv);
+  var cs=$("coinSide"); cs.innerHTML=""; cs.style.visibility="hidden";
   var rd=$("readyText"); rd.style.display="block"; renderQ(); $("qcard").classList.add("pre");
   function step(txt,cls,ms,fn){ me.cd.push(setTimeout(function(){ if(G!==me) return; rd.textContent=txt; rd.className="ready "+cls; if(fn) fn(); },ms)); }
   step("3","r1",0,function(){ sfxCount(3); });
   step("2","r1",900,function(){ sfxCount(2); });
   step("1","r1",1800,function(){ sfxCount(1); });
-  step("スタート！","r2",2700,function(){ sfxGo(); me.ready=true; me.startAt=performance.now(); $("qcard").classList.remove("pre"); setTimerText(); me.cd.push(setTimeout(function(){ if(G===me) rd.style.display="none"; },600)); });
+  step("スタート！","r2",2700,function(){ sfxGo(); me.ready=true; me.startAt=performance.now(); $("qcard").classList.remove("pre"); cs.style.visibility="visible"; setTimerText(); me.cd.push(setTimeout(function(){ if(G===me) rd.style.display="none"; },600)); });
 }
 function buildFlags(){
   var track=$("track");
@@ -872,6 +911,68 @@ function renderQ(){
     ta.style.display="none"; eq.style.display="block";
     eq.innerHTML=p.a+" "+p.op+" "+p.b+" = "+'<span class="qm">?</span>';
   }
+  if(G.mode==="review"){ buildPad({pad:p.ans>10?"high":"low"}); G.coinDone=false; G.qWrong=false; G.locked=false; (G.coinT||[]).forEach(clearTimeout); coinCols(p.type==="eq"?p.a:0); }
+}
+/* ---------- ふくしゅう：コインの ふえる・へる ---------- */
+function coinCols(n){
+  var side=$("coinSide"); side.innerHTML="";
+  var cols=[document.createElement("div"),document.createElement("div")]; cols.forEach(function(c){ c.className="ccol"; side.appendChild(c); });
+  var arr=[];
+  for(var i=0;i<n;i++){ var d=document.createElement("div"); d.className="coin"; d.style.gridRow=String(10-(i%10)); cols[i<10?0:1].appendChild(d); arr.push(d); }
+  return arr;
+}
+/* ユーザーが こたえを いれたあとに ふえる／へる。おわったら cb */
+function playCoins(p,cb){
+  if(!G||G.mode!=="review"||p.type!=="eq"){ if(cb) cb(); return; }
+  var me=G, idx=G.idx;
+  (G.coinT||[]).forEach(clearTimeout); G.coinT=[]; G.locked=true;
+  var arr=coinCols(p.a), add=(p.op==="+"), steps=p.b, side=$("coinSide"), gap=steps>9?260:360;
+  function at(ms,fn){ G.coinT.push(setTimeout(function(){ if(G!==me||G.idx!==idx||G.finished) return; fn(); },ms)); }
+  for(var k=0;k<steps;k++){ (function(k){
+    at(500+k*gap,function(){
+      sfxStep(k,add);
+      if(add){
+        var n=p.a+k, cols=side.querySelectorAll(".ccol"), d=document.createElement("div"); d.className="coin add"; d.style.gridRow=String(10-(n%10));
+        (n<10?cols[0]:cols[1]).appendChild(d); d.style.setProperty("--fy",-(d.offsetTop+40)+"px"); arr.push(d);
+      } else {
+        var t=arr.pop(); if(t){ var gh=document.createElement("div"); gh.className="coin ghost"; gh.style.gridRow=t.style.gridRow; t.parentNode.appendChild(gh); t.classList.add("out"); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },520); }
+      }
+    });
+  })(k); }
+  at(500+steps*gap+450,function(){ G.locked=false; if(cb) cb(); });
+}
+$("coinSide").addEventListener("click",function(){ if(G&&G.mode==="review"&&G.ready&&!G.finished&&!G.locked) playCoins(G.problems[G.idx]); });
+
+/* ---------- まちがいの きろく（こどもには みせない） ---------- */
+function missKey(p){ return p.a+p.op+p.b; }
+function recordMiss(p){
+  if(!p||p.type!=="eq") return;
+  var k=missKey(p), m=save.miss[k]||(save.miss[k]={a:p.a,op:p.op,b:p.b,n:0});
+  m.n=Math.min(m.n+1,5); persist();
+}
+function clearMiss(p){
+  if(!p||p.type!=="eq") return;
+  var k=missKey(p), m=save.miss[k]; if(!m) return;
+  m.n--; if(m.n<=0) delete save.miss[k]; persist();
+}
+function hasMiss(){ return Object.keys(save.miss).length>0; }
+function reviewList(){
+  var ks=Object.keys(save.miss); if(!ks.length) return null;
+  ks.sort(function(a,b){ return save.miss[b].n-save.miss[a].n||Math.random()-.5; });
+  var pick=ks.slice(0,10), total=Math.min(10,Math.max(4,pick.length*2)), out=[];
+  for(var i=0;out.length<total;i++){
+    var m=save.miss[pick[i%pick.length]];
+    out.push({type:"eq",a:m.a,op:m.op,b:m.b,ans:m.op==="+"?m.a+m.b:m.a-m.b});
+  }
+  /* ならびを まぜて、おなじ もんだいが つづかないように */
+  for(var j=out.length-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)), t=out[j]; out[j]=out[r]; out[r]=t; }
+  for(var q=1;q<out.length;q++){ if(missKey(out[q])===missKey(out[q-1])){ for(var z=q+1;z<out.length;z++){ if(missKey(out[z])!==missKey(out[q-1])){ var tt=out[q]; out[q]=out[z]; out[z]=tt; break; } } } }
+  return out;
+}
+function startReview(){
+  var list=reviewList(); if(!list){ show("scr-home"); renderHome(); return; }
+  var st={id:"review",name:"ふくしゅう",short:"ふくしゅう",count:list.length,animal:"📒",mul:1,pad:"low",gen:function(){ return list; }};
+  startGame(st,"review");
 }
 
 /* ---------- つうか メッセージ（10もん ごとに もりあげる） ---------- */
@@ -886,23 +987,32 @@ function milestone(done,count){
   if(big&&done>=20) confetti(false);
 }
 
+function advance(){
+  var st=G.stage;
+  G.idx++;
+  var done=G.idx;
+  if(done>=st.count){ finishGame(); return; }
+  milestone(done,st.count);
+  var iv=cpInterval(st);
+  if(G.mode==="practice" && done%iv===0){ openCheckpoint(done); return; }
+  renderQ();
+}
 function answer(v){
-  if(!G||!G.ready||G.paused||G.finished) return;
+  if(!G||!G.ready||G.paused||G.finished||G.locked) return;
   var p=G.problems[G.idx];
-  var card=$("qcard");
+  var card=$("qcard"), rv=(G.mode==="review");
   if(v===p.ans){
     sfxOk(G.idx%5+1);
-    G.idx++;
-    var done=G.idx, st=G.stage;
-    if(done>=st.count){ finishGame(); return; }
-    milestone(done,st.count);
-    var iv=cpInterval(st);
-    if(G.mode==="practice" && done%iv===0){ openCheckpoint(done); return; }
-    renderQ();
+    if(rv){
+      if(!G.qWrong) clearMiss(p);
+      if(!G.coinDone){ G.coinDone=true; var me=G; playCoins(p,function(){ if(G===me&&!G.finished) advance(); }); return; }
+    }
+    advance();
   } else {
-    G.mistakes++; sfxNg();
+    G.mistakes++; sfxNg(); recordMiss(p);
     card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
     $("missInfo").textContent=missText();
+    if(rv){ G.qWrong=true; if(!G.coinDone){ G.coinDone=true; playCoins(p); } }
   }
 }
 /* checkpoint */
@@ -950,7 +1060,17 @@ function runReward(st,mode,avg,clearNo){
 }
 
 /* finish */
+function finishReview(){
+  G.finished=true; if(timerInt) clearInterval(timerInt);
+  $("fill").style.width="100%"; $("car").style.left="97%";
+  var gain=ECON.reviewDone; save.coins+=gain; var fm=checkForest(); persist(); coinDisplays();
+  var html='<div class="resultAnimal bounce">📒</div><div><span class="badge">ふくしゅう おつかれさま！</span></div>'+
+    '<p style="font-weight:700">コインを見ながら ふくしゅう できたね。</p>'+
+    '<div class="coinup">🪙 コイン +'+gain+'まい<br>いま '+save.coins+'まい</div>'+(fm?'<p style="font-weight:800;color:#2e8b57;margin:10px 0 0;line-height:1.7">'+fm+'</p>':'');
+  $("resultCard").innerHTML=html; show("scr-result"); sfxFanfare(); confetti(false);
+}
 function finishGame(){
+  if(G.mode==="review"){ finishReview(); return; }
   G.finished=true; if(timerInt) clearInterval(timerInt);
   $("fill").style.width="100%"; $("car").style.left="97%";
   var st=G.stage, total=totalSec(), avg=total/st.count, cleared=avg<=ECON.clearAvg;
@@ -991,7 +1111,7 @@ function showPartial(){
   $("retryBtn").textContent="もういちど（おなじモード）";
   show("scr-result");
 }
-$("retryBtn").addEventListener("click",function(){ if(G) startGame(G.stage,G.mode); });
+$("retryBtn").addEventListener("click",function(){ if(!G) return; if(G.mode==="review") startReview(); else startGame(G.stage,G.mode); });
 
 /* =====================================================================
    ガチャ（はな・き・どうぶつ の 3つの マシン）
