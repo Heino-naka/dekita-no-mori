@@ -340,7 +340,6 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
   <section id="scr-gacha" class="screen">
     <button class="backbtn" data-home>← もどる</button>
     <header class="top"><div class="brand"><b>ガチャ</b><small>コインで あそぼう</small></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinGacha">0</span></div></header>
-    <div class="gtabs" id="gtabs"></div>
     <div class="card" style="text-align:center">
       <div class="machine" id="machine" role="button" aria-label="ガチャマシン">
         <div class="dome" id="dome"></div>
@@ -443,8 +442,8 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
    せってい（ここを かえると バランスを ちょうせいできます）
    ===================================================================== */
 var ECON={
-  /* ガチャ 1かいの ねだん（コイン） */
-  price:{hana:30,ki:40,dobutsu:50},
+  /* ガチャ 1かいの ねだん（コイン）。ガチャは 1だいだけ。はな・き・どうぶつ ぜんぶ まぜて レアど（★）で きまる */
+  price:40,
   /* 10かいまわすと、なんかいぶんの ねだんか */
   tenPullPays:9,
   /* ★ごとの でる かくりつ（%） */
@@ -998,7 +997,7 @@ $("retryBtn").addEventListener("click",function(){ if(G) startGame(G.stage,G.mod
    ガチャ（はな・き・どうぶつ の 3つの マシン）
    ===================================================================== */
 var GA={busy:false,seq:false,phase:"idle",results:[],bonus:0,opened:0,n:0,caps:[],timers:[],compMsg:""};
-var gCat="hana";
+function allComplete(){ return ITEMS.every(function(x){ return save.collection[x.id]; }); }
 var CAPCOLORS=["#ef6461","#f5a623","#7bc96f","#4aa3df","#ff8fb2","#37b8a5"];
 var DOMECOLORS=["#ef6461","#f5a623","#7bc96f","#4aa3df","#ff8fb2","#b07fe8","#ffd94d","#37b8a5"];
 function later(fn,ms){ var id=setTimeout(fn,ms); GA.timers.push(id); return id; }
@@ -1021,16 +1020,15 @@ function renderTabs(el,list,cur,pick,disabled){
 }
 function renderGacha(){
   coinDisplays();
-  var cat=catOf(gCat), price=ECON.price[gCat], p10=price*ECON.tenPullPays, done=isComplete(gCat);
-  renderTabs($("gtabs"),CATS.map(function(c){ return {id:c.id,emo:c.emo,name:c.name,sub:(isComplete(c.id)?"✅ ":"")+ownedCount(c.id)+"/"+itemsOf(c.id).length+" ・ 🪙"+ECON.price[c.id]}; }),gCat,function(id){ if(GA.busy) return; gCat=id; resetGachaView(); renderGacha(); },GA.busy);
-  $("mbody").className="mbody "+cat.cls;
+  var price=ECON.price, p10=price*ECON.tenPullPays, done=allComplete(), have=ITEMS.filter(function(x){ return save.collection[x.id]; }).length;
+  $("mbody").className="mbody c-hana";
   $("pull1").textContent="1かい まわす（"+price+"まい）";
   $("pull10").textContent="10かい まわす（"+p10+"まい）";
   $("pull1").disabled=done||save.coins<price||GA.busy;
   $("pull10").disabled=done||save.coins<p10||GA.busy;
-  $("gachaInfo").innerHTML=cat.name+"は ぜんぶで "+itemsOf(gCat).length+"しゅるい。<br>★3が でたら すごい！<br><span style=\"color:var(--muted);font-size:13px\">10かいは 1かい おとく ・ ★2いじょうが 1こ かくてい<br>かぶったら おまけコイン ・ ぜんぶ そろうと ボーナス +"+ECON.bonus.category+"まい</span>";
+  $("gachaInfo").innerHTML="はな・き・どうぶつが ぜんぶで "+ITEMS.length+"しゅるい。<br>なにが でるかは おたのしみ！<br><span style=\"color:var(--muted);font-size:13px\">いま "+have+" / "+ITEMS.length+"しゅるい ・ ★3が でたら すごい！<br>10かいは 1かい おとく ・ ★2いじょうが 1こ かくてい<br>かぶったら おまけコイン ・ カテゴリが そろうと ボーナス +"+ECON.bonus.category+"まい</span>";
   $("gachaRates").textContent="でる わりあい： ★1 "+ECON.rates[1]+"% ・ ★2 "+ECON.rates[2]+"% ・ ★3 "+ECON.rates[3]+"%";
-  $("gachaMsg").textContent= done?"🎉 "+cat.name+"は ぜんぶ あつめたよ！ ほかの マシンも みてみよう":(save.coins>=price?"":("あと "+(price-save.coins)+"まいで 1かい ひけます"));
+  $("gachaMsg").textContent= done?"🎉 ぜんぶ あつめたよ！ ずかんと もりを みてみよう":(save.coins>=price?"":("あと "+(price-save.coins)+"まいで 1かい ひけます"));
 }
 function resetGachaView(){
   $("gachaResult").innerHTML=""; $("tray").innerHTML=""; $("gachaStage").innerHTML=""; $("gachaHint").textContent="";
@@ -1043,14 +1041,14 @@ function makeCapsule(r){
   return d;
 }
 /* 1かいぶんの ちゅうせん：まだ もっていない ものを でやすく、かぶりが つづいたら あたらしい ものを かくてい */
-function rollOne(cat,minStar2){
+function rollOne(minStar2){
   var rt=ECON.rates, r=Math.random()*100;
   var star = r<rt[3]?3:(r<rt[3]+rt[2]?2:1);
   if(minStar2&&star===1) star=2;
-  var pool=ITEMS.filter(function(x){ return x.cat===cat&&x.star===star; });
-  if((save.pity[cat]||0)>=ECON.dupPity){
+  var pool=ITEMS.filter(function(x){ return x.star===star; });
+  if((save.pity.all||0)>=ECON.dupPity){
     var un=pool.filter(function(x){ return !save.collection[x.id]; });
-    if(!un.length) un=ITEMS.filter(function(x){ return x.cat===cat&&!save.collection[x.id]; });
+    if(!un.length) un=ITEMS.filter(function(x){ return !save.collection[x.id]; });
     if(un.length) pool=un;
   }
   var ws=pool.map(function(x){ return save.collection[x.id]?1:ECON.unownedWeight; });
@@ -1060,21 +1058,21 @@ function rollOne(cat,minStar2){
 }
 function startPull(n){
   if(GA.busy) return;
-  var price=ECON.price[gCat], cost=n===10?price*ECON.tenPullPays:price;
-  if(save.coins<cost||isComplete(gCat)) return;
+  var price=ECON.price, cost=n===10?price*ECON.tenPullPays:price;
+  if(save.coins<cost||allComplete()) return;
   save.coins-=cost; unlockAudio(); sfxCoin();
   var results=[], bonus=0;
   for(var i=0;i<n;i++){
-    var it=rollOne(gCat,n===10&&i===n-1&&!results.some(function(r){ return r.it.star>=2; }));
+    var it=rollOne(n===10&&i===n-1&&!results.some(function(r){ return r.it.star>=2; }));
     var owned=!!save.collection[it.id];
-    if(owned){ bonus+=Math.round(price*ECON.refund[it.star]); save.pity[gCat]=(save.pity[gCat]||0)+1; } else save.pity[gCat]=0;
+    if(owned){ bonus+=Math.round(price*ECON.refund[it.star]); save.pity.all=(save.pity.all||0)+1; } else save.pity.all=0;
     save.collection[it.id]=(save.collection[it.id]||0)+1;
     results.push({it:it,dup:owned,openedFlag:false});
   }
   if(bonus>0) save.coins+=bonus;
   /* コンプリート ボーナス */
   var msg="";
-  if(isComplete(gCat)&&!save.bonus[gCat]){ save.bonus[gCat]=true; save.coins+=ECON.bonus.category; msg+="🎉 "+catOf(gCat).name+"の ずかん コンプリート！ ボーナス +"+ECON.bonus.category+"まい　"; }
+  CATS.forEach(function(c){ if(isComplete(c.id)&&!save.bonus[c.id]){ save.bonus[c.id]=true; save.coins+=ECON.bonus.category; msg+="🎉 "+c.name+"の ずかん コンプリート！ ボーナス +"+ECON.bonus.category+"まい　"; } });
   if(CATS.every(function(c){ return isComplete(c.id); })&&!save.bonus.all){ save.bonus.all=true; save.coins+=ECON.bonus.all; msg+="🏆 もりの ずかん ぜんぶ そろった！！ ボーナス +"+ECON.bonus.all+"まい"; }
   var fm=checkForest(); if(fm) msg+=(msg?"　":"")+fm;
   persist(); coinDisplays();
