@@ -320,6 +320,38 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
   #scr-play .coin{width:15px;height:15px}
   #scr-play .pad button{min-height:36px;font-size:22px;height:clamp(36px,calc((100vh - 150px) / 5),56px);height:clamp(36px,calc((100svh - 150px) / 5),56px)}
 }
+/* したの メニュー（プレイちゅう いがいは いつも おなじ ばしょに でる） */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+body.hasnav .nav{display:block}
+body.hasnav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.navin{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nav button{position:relative;border:2px solid transparent;background:none;border-radius:14px;padding:4px 0 3px;color:var(--ink);font-size:12.5px;font-weight:800;line-height:1.3;min-height:56px}
+.nav .ni{display:block;font-size:24px;line-height:1.2}
+.nav button[aria-current="page"]{background:var(--soft);border-color:var(--green)}
+.nav .dot{position:absolute;top:0;right:calc(50% - 28px);width:18px;height:18px;border-radius:50%;background:#e11d48;color:#fff;font-size:12px;line-height:18px;display:none}
+.nav button.can .dot{display:block}
+/* プレイちゅうの「やめる」 */
+#quitBtn{width:50px;border-radius:14px;flex-direction:column;line-height:1.05;padding:0;font-size:18px}
+#quitBtn small{font-size:10px;font-weight:800;white-space:nowrap}
+@media (max-width:420px){ #scr-play .brand b{font-size:15px!important} }
+.pulls .bigbtn{font-size:16px;padding:9px 4px;line-height:1.35}
+.pulls small{display:block;font-size:12.5px}
+@media (max-width:420px){ #scr-home .brand b{font-size:19px;white-space:nowrap} #scr-home .coinpill{padding:8px 10px} }
+/* ひくい がめん：ガチャと けっかの ボタンが すぐ みえるように ちぢめる */
+@media (max-height:760px){
+  #scr-gacha header.top{padding:0 0 8px}
+  #scr-gacha .card{padding:10px 14px}
+  #scr-gacha .machine{zoom:.82}
+  #scr-gacha .ghint{margin:2px 0;min-height:20px}
+  #scr-result #resultCard{margin-top:0!important;padding:8px 12px;margin-bottom:10px}
+  #scr-result .resultAnimal{font-size:52px}
+  #scr-result .resultAnimal .deco{font-size:32px;top:-14px;right:-18px}
+  #scr-result .stat{line-height:1.5;font-size:14px}
+  #scr-result #resultCard p,#scr-result #resultCard h3{margin:4px 0}
+  #scr-result .badge{margin:2px 0;padding:3px 14px}
+  #scr-result .coinup{line-height:1.5}
+  #scr-result .bigbtn{padding:10px;font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -345,11 +377,6 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 
     <div id="stageList"></div>
 
-    <button class="bigbtn" id="goForest" style="margin-top:4px">🌲 じぶんの もり</button>
-    <div class="row2">
-      <button class="bigbtn amber" id="goGacha">🎁 ガチャ</button>
-      <button class="bigbtn sub" id="goZukan">📖 もりの ずかん</button>
-    </div>
     <div class="card howto">
       <h2>📘 あそび方</h2>
       <ol class="how">
@@ -364,7 +391,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
   <!-- PLAY -->
   <section id="scr-play" class="screen">
     <header class="top">
-      <button class="iconbtn" id="quitBtn" aria-label="やめる">←</button>
+      <button class="iconbtn" id="quitBtn" aria-label="やめて ステージを えらぶ">←<small>やめる</small></button>
       <div class="brand"><b id="playStageName" style="font-size:18px">ステージ</b><small id="playModeName"></small></div>
       <div class="spacer"></div>
       <div class="coinpill">🪙 <span id="coinPlay">0</span></div>
@@ -391,7 +418,6 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 
   <!-- GACHA -->
   <section id="scr-gacha" class="screen">
-    <button class="backbtn" data-home>← もどる</button>
     <header class="top"><div class="brand"><b>ガチャ</b><small>コインで あそぼう</small></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinGacha">0</span></div></header>
     <div class="card" style="text-align:center">
       <div class="machine" id="machine" role="button" aria-label="ガチャマシン">
@@ -404,20 +430,19 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
       <div class="tray" id="tray"></div>
       <div class="ghint" id="gachaHint"></div>
       <div id="gachaStage"></div>
+      <div class="row2 pulls">
+        <button class="bigbtn amber" id="pull1">1かい まわす</button>
+        <button class="bigbtn" id="pull10">10かい まわす</button>
+      </div>
       <p style="font-weight:700;line-height:1.7;margin:8px 0 10px" id="gachaInfo"></p>
-      <button class="bigbtn amber" id="pull1">1かい まわす</button>
-      <button class="bigbtn" id="pull10">10かい まわす</button>
       <div class="note" id="gachaMsg" style="text-align:center"></div>
       <div class="note" id="gachaRates" style="text-align:center;margin-top:6px"></div>
     </div>
     <div id="gachaResult"></div>
-    <button class="bigbtn sub" id="goZukan2">📖 ずかんを みる</button>
-    <button class="bigbtn sub" id="goForest2">🌲 じぶんの もりを みる</button>
   </section>
 
   <!-- ZUKAN -->
   <section id="scr-zukan" class="screen">
-    <button class="backbtn" data-home>← もどる</button>
     <header class="top"><div class="brand"><b>もりの ずかん</b><small id="zukanCount"></small></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinZukan">0</span></div></header>
     <div class="zbar" aria-hidden="true"><i id="zukanBar" style="width:0%"></i></div>
     <div class="gtabs" id="ztabs"></div>
@@ -426,14 +451,12 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 
   <!-- FOREST -->
   <section id="scr-forest" class="screen">
-    <button class="backbtn" data-home>← もどる</button>
     <header class="top"><div class="brand"><b>じぶんの もり</b><small id="forestName"></small></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinForest">0</span></div></header>
     <div class="zbar" aria-hidden="true"><i id="forestBar" style="width:0%"></i></div>
     <p class="note" id="forestNext" style="margin:-4px 2px 10px"></p>
     <div class="card" id="forestMsgCard" style="display:none;text-align:center;font-weight:800;line-height:1.7"></div>
     <div class="forest lv1" id="forest" role="group" aria-label="じぶんの もり"></div>
     <div class="card"><h2>なかまたち（ステージ）</h2><div class="mates" id="mates"></div></div>
-    <div class="row2"><button class="bigbtn amber" id="goGacha4">🎁 ガチャ</button><button class="bigbtn sub" id="goZukan3">📖 ずかん</button></div>
   </section>
 
   <!-- RESULT -->
@@ -441,9 +464,17 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
     <div class="card" style="text-align:center;margin-top:16px" id="resultCard"></div>
     <button class="bigbtn" id="retryBtn">もういちど（おなじモード）</button>
     <button class="bigbtn sub" data-home>ステージを えらぶ</button>
-    <button class="bigbtn sub" id="goForest3">🌲 じぶんの もりを みる</button>
+    <button class="bigbtn amber" id="resultGacha" style="display:none">🎁 ガチャを まわしに いく</button>
   </section>
 </div>
+
+<!-- MENU -->
+<nav class="nav" aria-label="メニュー"><div class="navin">
+  <button data-go="home"><span class="ni">🏁</span>ステージ</button>
+  <button data-go="gacha" id="navGacha"><span class="ni">🎁</span>ガチャ<span class="dot" aria-hidden="true">!</span></button>
+  <button data-go="forest"><span class="ni">🌲</span>もり</button>
+  <button data-go="zukan"><span class="ni">📖</span>ずかん</button>
+</div></nav>
 
 <!-- MODE SELECT -->
 <div class="overlay" id="modeOverlay">
@@ -825,8 +856,27 @@ function show(id){
   ["scr-home","scr-play","scr-gacha","scr-zukan","scr-forest","scr-result"].forEach(function(s){ $(s).classList.toggle("on",s===id); });
   window.scrollTo(0,0);
   curScene=id.replace("scr-",""); syncBgm();
+  syncNav();
 }
-function coinDisplays(){ ["coinHome","coinPlay","coinGacha","coinZukan","coinForest"].forEach(function(id){ $(id).textContent=save.coins; }); }
+function syncNav(){
+  document.body.classList.toggle("hasnav",curScene!=="play");
+  document.querySelectorAll(".nav button").forEach(function(b){ if(b.getAttribute("data-go")===curScene) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+}
+/* ガチャの あんない（！と けっかの ボタン）は 10かい まわせる ときだけ */
+function canPull(){ return save.coins>=ECON.price*ECON.tenPullPays && !allComplete(); }
+function go(name){
+  if(curScene===name){ window.scrollTo(0,0); return; }
+  cancelGacha();
+  if(name==="gacha"){ resetGachaView(); renderGacha(); buildDome(); }
+  else if(name==="zukan") renderZukan();
+  else if(name==="forest") renderForest();
+  else renderHome();
+  show("scr-"+name);
+}
+function coinDisplays(){ ["coinHome","coinPlay","coinGacha","coinZukan","coinForest"].forEach(function(id){ $(id).textContent=save.coins; });
+  $("navGacha").classList.toggle("can",canPull());
+  $("resultGacha").style.display=canPull()?"block":"none";
+}
 
 /* ---------- home ---------- */
 function renderHome(){
@@ -1178,8 +1228,8 @@ function renderGacha(){
   coinDisplays();
   var price=ECON.price, p10=price*ECON.tenPullPays, done=allComplete(), have=ITEMS.filter(function(x){ return save.collection[x.id]; }).length;
   $("mbody").className="mbody c-hana";
-  $("pull1").textContent="1かい まわす（"+price+"まい）";
-  $("pull10").textContent="10かい まわす（"+p10+"まい）";
+  $("pull1").innerHTML="1かい まわす<small>🪙 "+price+"まい</small>";
+  $("pull10").innerHTML="10かい まわす<small>🪙 "+p10+"まい</small>";
   $("pull1").disabled=done||save.coins<price||GA.busy;
   $("pull10").disabled=done||save.coins<p10||GA.busy;
   $("gachaInfo").innerHTML="はな・き・どうぶつが ぜんぶで "+ITEMS.length+"しゅるい。<br>なにが でるかは おたのしみ！<br><span style=\"color:var(--muted);font-size:13px\">いま "+have+" / "+ITEMS.length+"しゅるい ・ ★3が でたら すごい！<br>10かいは 1かい おとく ・ ★2いじょうが 1こ かくてい<br>かぶったら おまけコイン ・ カテゴリが そろうと ボーナス +"+ECON.bonus.category+"まい</span>";
@@ -1370,7 +1420,6 @@ function cancelGacha(){
 $("pull1").addEventListener("click",function(){ startPull(1); });
 $("pull10").addEventListener("click",function(){ startPull(10); });
 $("machine").addEventListener("click",function(){ if(GA.busy&&GA.phase==="spin") dropCapsules(); });
-$("goGacha").addEventListener("click",function(){ cancelGacha(); resetGachaView(); renderGacha(); buildDome(); show("scr-gacha"); });
 
 /* =====================================================================
    ずかん
@@ -1400,8 +1449,6 @@ function openZ(it){
   $("zClose").addEventListener("click",function(){ $("zOverlay").classList.remove("on"); });
 }
 $("zOverlay").addEventListener("click",function(e){ if(e.target===$("zOverlay")) $("zOverlay").classList.remove("on"); });
-$("goZukan").addEventListener("click",function(){ renderZukan(); show("scr-zukan"); });
-$("goZukan2").addEventListener("click",function(){ cancelGacha(); renderZukan(); show("scr-zukan"); });
 document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click",function(){ cancelGacha(); renderHome(); show("scr-home"); }); });
 
 /* =====================================================================
@@ -1545,10 +1592,6 @@ function renderForest(){
   f.addEventListener("pointermove",mv); f.addEventListener("touchmove",mv,{passive:true});
   f.addEventListener("pointerleave",function(){ f.style.setProperty("--px","0"); });
 })();
-function openForest(){ cancelGacha(); renderForest(); show("scr-forest"); }
-["goForest","goForest2","goForest3"].forEach(function(id){ $(id).addEventListener("click",openForest); });
-$("goGacha4").addEventListener("click",function(){ $("goGacha").click(); });
-$("goZukan3").addEventListener("click",function(){ $("goZukan").click(); });
 
 /* keyboard support
    すうじ 0〜9（テンキーが 11〜19 の ときは 1〜9 で 11〜19）／ Enter で 10 */
@@ -1569,10 +1612,15 @@ document.addEventListener("keydown",function(e){
   answer(v);
 });
 
+/* したの メニュー */
+document.querySelectorAll(".nav button").forEach(function(b){ b.addEventListener("click",function(){ go(b.getAttribute("data-go")); }); });
+$("resultGacha").addEventListener("click",function(){ go("gacha"); });
+
 /* init */
 applySound();
 renderHome();
 buildDome();
+syncNav();
 </script>
 </body>
 </html>
