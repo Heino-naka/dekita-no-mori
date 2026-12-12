@@ -121,14 +121,14 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;pad
 </div>
 <script>
 "use strict";
-/* 判定は九九王SPが土台（クリア基準は 3.0／2.8／2.6秒）：18問・クリアは平均が基準「未満」・まちがいは1.5秒待って同じ問題・正解後0.8秒もタイムに含む */
+/* 判定は九九王SPが土台（クリア基準は 3.0／2.7／2.5秒）：18問・クリアは平均が基準「未満」・まちがいは1.5秒待って同じ問題・正解後0.8秒もタイムに含む */
 var SHOW_OK=800, PENALTY=1500, AFTER_PENALTY=100;
 var MOLE='<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="15" ry="14" fill="#6d5647"/><circle cx="14" cy="18" r="2.2" fill="#111"/><circle cx="26" cy="18" r="2.2" fill="#111"/><ellipse cx="20" cy="25" rx="6" ry="4.5" fill="#f2a9a0"/><path d="M5 31l7-3M35 31l-7-3" stroke="#f2a9a0" stroke-width="4" stroke-linecap="round"/></svg>';
-var SPEEDS={1:{name:"ゆっくり",who:"すずめ",face:"🐦",clear:3.0,pc:300},2:{name:"ふつう",who:"もぐら",face:MOLE,clear:2.8,pc:260},3:{name:"おに",who:"いのしし",face:"🐗",clear:2.6,pc:220}};
+var SPEEDS={1:{name:"ゆっくり",who:"すずめ",face:"🐦",clear:3.0},2:{name:"ふつう",who:"もぐら",face:MOLE,clear:2.7},3:{name:"おに",who:"いのしし",face:"🐗",clear:2.5}};
 var GROW=["たがやした","たね","め","ふたば","ぐんぐん","つぼみ","はな","みのり"];
 /* 11区画：九九王の解放順・問題数・敵キャラの所要時間（ゆっくり／ふつう／おに） */
-function dan(n){return {name:n+"のだん",dans:[n],rounds:2,pc:[300,260,220],need:[]};}
-var STAGES=[dan(1),dan(2),dan(3),dan(4),dan(5),{name:"1〜5のだん まぜまぜ",dans:[1,2,3,4,5],rounds:1,pc:[4600,4150,3750]},dan(6),dan(7),dan(8),dan(9),{name:"6〜9のだん まぜまぜ",dans:[6,7,8,9],rounds:1,pc:[2400,2100,1950]}];
+function dan(n){return {name:n+"のだん",dans:[n],rounds:2,need:[]};}
+var STAGES=[dan(1),dan(2),dan(3),dan(4),dan(5),{name:"1〜5のだん まぜまぜ",dans:[1,2,3,4,5],rounds:1,},dan(6),dan(7),dan(8),dan(9),{name:"6〜9のだん まぜまぜ",dans:[6,7,8,9],rounds:1,}];
 STAGES.forEach(function(st,i){st.need=i===0?[]:i===5?[0,1,2,3,4]:i===10?[6,7,8,9]:[i-1];st.q=st.dans.length*9*st.rounds;});
 function isOpen(i){return STAGES[i].need.every(function(k){return save.cleared[k];});}
 var KEY="dekita-hatake";
@@ -266,9 +266,9 @@ function start(idx){
   $("q").innerHTML="";
   later(function(){G.locked=false;G.start=G.last=performance.now();tone(880,0,.3);question();if(!rv)race();},2700);
 }
-/* 競争相手：九九王の敵キャラと同じ所要時間でゴール（クリア判定には使わない） */
-function rivalMs(st,k){return st.pc[k-1]*60000/(st.q*st.q);}
-function race(){var p=Math.min(1,(performance.now()-G.start)/rivalMs(G.st,G.speed));$("rival").style.left=(2+p*84)+"%";G.raf=requestAnimationFrame(race);}
+/* 競争相手：「基準秒 × 問題数」でゴールする。さきに ゴールできれば クリア */
+function rivalMs(n,k){return SPEEDS[k].clear*n*1000;}
+function race(){var p=Math.min(1,(performance.now()-G.start)/rivalMs(G.n,G.speed));$("rival").style.left=(2+p*84)+"%";G.raf=requestAnimationFrame(race);}
 function question(){
   var p=G.q[G.i];G.input="";G.locked=false;G.wrong=false;if(G.rv){$("array").innerHTML='<div class="cap">タップすると ならびが 見えるよ</div>';}
   $("count").textContent=(G.i+1)+" / "+G.n+"問";
@@ -298,7 +298,7 @@ function judge(ok){
     return;
   }
   if(ok){
-    var now=performance.now();G.times.push(now-G.last);G.last=now;G.i++;tone(784,0,.15);tone(1046,.08,.2);
+    var now=performance.now();G.times.push(now-G.last);G.last=now;G.i++;if(G.i===G.n)cancelAnimationFrame(G.raf);tone(784,0,.15);tone(1046,.08,.2);
     $("me").style.left=(2+G.i/G.n*84)+"%";$("seeds").children[G.i-1].className="on";
     later(function(){if(G.i<G.n)question();else finish();},SHOW_OK);
   }else{
@@ -322,7 +322,7 @@ function finish(){
   /* コイン：あんざんレースと同じ段階（クリアは 35・65・100、とどかなくても 15）。まぜまぜは 問題数に合わせて ふやす */
   var mul=G.n/18,base=Math.round((!ok?15:avg<1.5?100:avg<2?65:35)*mul),first=ok&&!save.bonus["s"+idx]?30:0;
   if(first)save.bonus["s"+idx]=1;save.coins+=base+first;persist();coins();
-  var l=level(save.bests[idx]),beat=(performance.now()-G.start)<rivalMs(G.st,G.speed),rival=save.rival;
+  var l=level(save.bests[idx]),beat=ok,rival=save.rival;
   stop();
   if(ok)[523,659,784,1046].forEach(function(f,i){tone(f,i*.12,.3);});
   $("res").innerHTML='<h2>'+(ok?"クリア！🎉":"さいごまで できた！")+'</h2><div class="plot">'+plot(l)+'</div><p><b>'+(l>before?"はたけが そだった！（"+GROW[l]+"）":"いまの はたけ："+GROW[l])+'</b></p><div class="time">'+avg.toFixed(3)+'<small style="font-size:17px">びょう</small></div><p class="note">1もんの へいきん ／ クリアは '+v.clear.toFixed(1)+'びょう みまん'+(isBest?"<br>✨ さいこう きろく！":"")+(rival?"<br>"+v.who+(beat?"より さきに ゴール！":"が さきに ゴールしたよ"):"")+'</p>'+(opened>=0?'<p><b>🔓 '+STAGES[opened].name+' の はたけが ひらいた！</b></p>':"")+'<p><b>🪙 コイン +'+(base+first)+'まい</b>'+(first?'<br><span class="note">はじめての クリア +'+first+'まい ふくむ</span>':"")+'</p>'+(idx===10&&ok?'<p><b>九九の はたけ、ぜんぶ クリア！🌾</b></p>':"");
