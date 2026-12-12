@@ -367,7 +367,7 @@ body.hasnav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .roamer .e{animation-duration:.9s}
 @media (prefers-reduced-motion: reduce){.roam,.roamer .face{animation:none}.roamer .e{animation:none}}
 /* ===== もり：よこに ひろい せかい（スクロール） ===== */
-.forest{height:600px;touch-action:auto}
+.forest{height:600px;touch-action:auto;isolation:isolate;z-index:0}
 .fl{left:0;right:auto;transition:none;width:100%}
 .fl.sky{width:106%;transform:translateX(calc(var(--sx,0)*-.06px))}
 .fl.mnt{width:118%;transform:translateX(calc(var(--sx,0)*-.18px))}
@@ -731,14 +731,22 @@ function genSubBorrow20(n){ return build(n,function(){
   var ans=a-b; if(ans>10) return null;                      /* こたえは 10 まで（テンキーが かわらない） */
   return {type:"eq",a:a,op:"−",b:b,ans:ans};
 },kEq); }
+/* 最上位：こたえが 10〜20 の くり上がりたし算／くり下がりひき算（テンキーは 10〜20 で ずっと おなじ） */
+function genTop(n){ return build(n,function(){
+  if(Math.random()<0.5){ var a=ri(2,9), b=ri(2,9); if(a+b<10) return null; return {type:"eq",a:a,op:"+",b:b,ans:a+b}; }
+  var m=ri(20,28), d=ri(1,9); if(d<=m%10) return null; var ans=m-d; if(ans<10||ans>20) return null;
+  return {type:"eq",a:m,op:"−",b:d,ans:ans};
+},kEq); }
 function genMix10(n){ return build(n,function(){ return Math.random()<0.5?genAdd10(1)[0]:genSub10(1)[0]; },kEq); }
 var HSTAGES=[
  {id:"h1",hidden:1,name:"かくし1 たし算 0〜10",short:"たし算 0〜10|（ランダム）",count:30,animal:"🐘",pet:"ぞうさん",gen:genAdd10,pad:"low",mul:1.3,fac:2},
  {id:"h2",hidden:1,name:"かくし2 ひき算 0〜10",short:"ひき算 0〜10|（ランダム）",count:30,animal:"🦒",pet:"きりんさん",gen:genSub10,pad:"low",mul:1.3,fac:2},
  {id:"h3",hidden:1,name:"かくし3 たし算（くり上がり）",short:"たし算|（くり上がりあり）",count:36,animal:"🦓",pet:"しまうまさん",gen:genAddCarry,pad:"high",mul:1.5,fac:2},
  {id:"h4",hidden:1,name:"かくし4 ひき算（くり下がり）",short:"ひき算|（くり下がりあり）",count:36,animal:"🦄",pet:"ユニコーン",gen:genSubBorrow20,pad:"low",mul:1.5,fac:2},
- {id:"h5",hidden:1,name:"かくし5 たし算・ひき算 0〜10",short:"たし算・ひき算 0〜10|（まぜまぜ）",count:36,animal:"🌰",img:"img/maron.webp",imgHappy:"img/maron-happy.webp",pet:"まろんちゃん",gen:genMix10,pad:"low",mul:1.5,fac:2}
+ {id:"h5",hidden:1,name:"かくし5 たし算・ひき算 0〜10",short:"たし算・ひき算 0〜10|（まぜまぜ）",count:36,animal:"🌰",img:"img/maron.webp",imgHappy:"img/maron-happy.webp",pet:"まろんちゃん",gen:genMix10,pad:"low",mul:1.5,fac:2},
+ {id:"h6",hidden:1,top:1,name:"かくし6 さいじょうい",short:"たし算・ひき算 10〜20|（くり上がり・くり下がり）",count:40,animal:"🤓",pet:"へいなか",gen:genTop,pad:"high",mul:1.6,fac:2}
 ];
+function topUnlocked(){ return HSTAGES.every(function(h){ return h.top||stageSave(h.id).clears>=3; }); }
 var STAGES=[
  {id:1,name:"ステージ1 タイル算",short:"タイル算",count:22,animal:"🐤",gen:genTile,pad:"low",mul:1},
  {id:2,name:"ステージ2 たし算1",short:"たし算1|（くり上がりなし）",count:18,animal:"🐰",gen:genAdd1,pad:"low",mul:1},
@@ -975,7 +983,10 @@ function stageButton(st){
 }
 function renderSecret(){
   coinDisplays(); var list=$("secretList"); list.innerHTML="";
-  HSTAGES.forEach(function(st){ list.appendChild(stageButton(st)); });
+  HSTAGES.forEach(function(st){
+    if(st.top&&!topUnlocked()){ var t=document.createElement("div"); t.className="stage review off"; t.innerHTML='<div class="animal">👑</div><div class="info"><div class="name">さいじょうい コース</div><div class="meta">かくし1〜5を ぜんぶ ★3 にすると ひらくよ</div></div>'; list.appendChild(t); return; }
+    list.appendChild(stageButton(st));
+  });
 }
 function renderHome(){
   coinDisplays();
@@ -987,7 +998,7 @@ function renderHome(){
   list.appendChild(rb);
   if(secretUnlocked()){
     var sb=document.createElement("button"); sb.className="stage secret";
-    sb.innerHTML='<div class="animal">🔓'+(save.secretSeen?'':'<span class="deco" style="font-size:13px;top:-8px;right:-14px;background:#e11d48;color:#fff;border-radius:999px;padding:1px 6px;font-weight:800">NEW</span>')+'</div><div class="info"><div class="name">かくしコース</div><div class="meta">ぜんぶ ★3の ひとだけの コース！ 5つの コースが あるよ</div></div>';
+    sb.innerHTML='<div class="animal">🔓'+(save.secretSeen?'':'<span class="deco" style="font-size:13px;top:-8px;right:-14px;background:#e11d48;color:#fff;border-radius:999px;padding:1px 6px;font-weight:800">NEW</span>')+'</div><div class="info"><div class="name">かくしコース</div><div class="meta">ぜんぶ ★3の ひとだけの コース！ 6つの コースが あるよ</div></div>';
     sb.addEventListener("click",function(){ save.secretSeen=true; persist(); go("secret"); });
     list.appendChild(sb);
   }
@@ -1726,7 +1737,7 @@ function renderForest(){
     });
   });
   /* かくしコースを クリアした どうぶつは そうげんを うろうろ あるく */
-  var RZ=[[65,6,26,26],[71,38,60,31],[77,70,92,38],[67,22,44,22],[75,52,76,34]];
+  var RZ=[[65,6,26,26],[71,38,60,31],[77,70,92,38],[67,22,44,22],[75,52,76,34],[69,16,40,29]];
   HSTAGES.forEach(function(st,i){
     var sv=stageSave(st.id); if(sv.clears<1) return;
     var r=RZ[i%RZ.length], y=r[0], size=Math.round(46*(0.6+(y-50)/47*0.9));
