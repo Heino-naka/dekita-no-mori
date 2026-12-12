@@ -126,9 +126,9 @@ var SHOW_OK=800, PENALTY=1500, AFTER_PENALTY=100;
 var MOLE='<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="15" ry="14" fill="#6d5647"/><circle cx="14" cy="18" r="2.2" fill="#111"/><circle cx="26" cy="18" r="2.2" fill="#111"/><ellipse cx="20" cy="25" rx="6" ry="4.5" fill="#f2a9a0"/><path d="M5 31l7-3M35 31l-7-3" stroke="#f2a9a0" stroke-width="4" stroke-linecap="round"/></svg>';
 var SPEEDS={1:{name:"ゆっくり",who:"すずめ",face:"🐦",clear:3.0},2:{name:"ふつう",who:"もぐら",face:MOLE,clear:2.7},3:{name:"おに",who:"いのしし",face:"🐗",clear:2.5}};
 var GROW=["たがやした","たね","め","ふたば","ぐんぐん","つぼみ","はな","みのり"];
-/* 11区画：九九王の解放順・問題数・敵キャラの所要時間（ゆっくり／ふつう／おに） */
+/* 11区画：九九王の解放順・問題数 */
 function dan(n){return {name:n+"のだん",dans:[n],rounds:2,need:[]};}
-var STAGES=[dan(1),dan(2),dan(3),dan(4),dan(5),{name:"1〜5のだん まぜまぜ",dans:[1,2,3,4,5],rounds:1,},dan(6),dan(7),dan(8),dan(9),{name:"6〜9のだん まぜまぜ",dans:[6,7,8,9],rounds:1,}];
+var STAGES=[dan(1),dan(2),dan(3),dan(4),dan(5),{name:"1〜5のだん まぜまぜ",dans:[1,2,3,4,5],rounds:1},dan(6),dan(7),dan(8),dan(9),{name:"6〜9のだん まぜまぜ",dans:[6,7,8,9],rounds:1}];
 STAGES.forEach(function(st,i){st.need=i===0?[]:i===5?[0,1,2,3,4]:i===10?[6,7,8,9]:[i-1];st.q=st.dans.length*9*st.rounds;});
 function isOpen(i){return STAGES[i].need.every(function(k){return save.cleared[k];});}
 var KEY="dekita-hatake";
