@@ -353,6 +353,19 @@ body.hasnav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   #scr-result .coinup{line-height:1.5}
   #scr-result .bigbtn{padding:10px;font-size:16px}
 }
+.stage.secret{border-color:var(--amber);background:var(--soft)}
+.aimg{display:block;width:1em;height:1em;object-fit:contain;border-radius:50%}
+.animal .aimg{width:90%;height:90%}
+.resultAnimal .aimg{width:84px;height:84px}
+.mate .animal .aimg{width:90%;height:90%}
+/* うろうろ あるく どうぶつ */
+.roam{position:absolute;width:0;height:0;animation:roam 30s linear infinite}
+@keyframes roam{0%{left:var(--x1)}46%{left:var(--x2)}50%{left:var(--x2)}96%{left:var(--x1)}100%{left:var(--x1)}}
+.roamer .face{display:block;animation:faceflip 30s linear infinite}
+.roamer .face.noflip{animation:none}
+@keyframes faceflip{0%,49.9%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
+.roamer .e{animation-duration:.9s}
+@media (prefers-reduced-motion: reduce){.roam,.roamer .face{animation:none}.roamer .e{animation:none}}
 </style>
 </head>
 <body>
@@ -421,6 +434,13 @@ body.hasnav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   </section>
 
   <!-- GACHA -->
+  <section id="scr-secret" class="screen">
+    <button class="backbtn" id="secretBack">← ステージへ</button>
+    <header class="top"><div class="logo">🔓</div><div class="brand"><small>7ステージ ぜんぶ ★3 の ごほうび</small><b>かくしコース</b></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinSecret">0</span></div></header>
+    <div id="secretList"></div>
+    <p class="note">ここの コースも 1もん へいきん 2.7びょう いないで クリア。3かい クリアで「ほんとうの クリア」。</p>
+  </section>
+
   <section id="scr-gacha" class="screen">
     <header class="top"><div class="brand"><b>ガチャ</b><small>コインで あそぼう</small></div><div class="spacer"></div><div class="coinpill">🪙 <span id="coinGacha">0</span></div></header>
     <div class="card" style="text-align:center">
@@ -467,7 +487,7 @@ body.hasnav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <section id="scr-result" class="screen">
     <div class="card" style="text-align:center;margin-top:16px" id="resultCard"></div>
     <button class="bigbtn" id="retryBtn">もういちど（おなじモード）</button>
-    <button class="bigbtn sub" data-home>ステージを えらぶ</button>
+    <button class="bigbtn sub" id="resultStages">ステージを えらぶ</button>
     <button class="bigbtn amber" id="resultGacha" style="display:none">🎁 ガチャを まわしに いく</button>
   </section>
 </div>
@@ -667,6 +687,32 @@ function genAddCarry(n){ return build(n,function(){ var a=ri(2,9), b=ri(2,9); if
 /* くり下がりあり：11〜18 − 1けた（ひく数が 一のくらいより 大きい） */
 function genSubBorrow(n){ return build(n,function(){ var a=ri(11,18), au=a%10; var b=ri(au+1,9); return {type:"eq",a:a,op:"−",b:b,ans:a-b}; },kEq); }
 
+/* かくしコース用：0〜10 / くり下がり（ひかれる数は 11〜20） */
+function genAdd10(n){ return build(n,function(){
+  var ans=ri(0,10), a=ri(0,ans), b=ans-a;
+  if(ans===0&&Math.random()<0.8) return null;            /* 0＋0 ばかりに ならないように */
+  if((a===0||b===0)&&Math.random()<0.6) return null;      /* 0 を たす もんだいは すくなめ */
+  return {type:"eq",a:a,op:"+",b:b,ans:ans};
+},kEq); }
+function genSub10(n){ return build(n,function(){
+  var a=ri(0,10), b=ri(0,a), ans=a-b;
+  if(a===0&&Math.random()<0.8) return null;
+  if((b===0||ans===0)&&Math.random()<0.6) return null;
+  return {type:"eq",a:a,op:"−",b:b,ans:ans};
+},kEq); }
+function genSubBorrow20(n){ return build(n,function(){
+  var a=ri(11,20), b=ri(1,9); if(b<=a%10) return null;     /* くり下がりが ある */
+  var ans=a-b; if(ans>10) return null;                      /* こたえは 10 まで（テンキーが かわらない） */
+  return {type:"eq",a:a,op:"−",b:b,ans:ans};
+},kEq); }
+function genMix10(n){ return build(n,function(){ return Math.random()<0.5?genAdd10(1)[0]:genSub10(1)[0]; },kEq); }
+var HSTAGES=[
+ {id:"h1",hidden:1,name:"かくし1 たし算 0〜10",short:"たし算 0〜10|（ランダム）",count:30,animal:"🐘",pet:"ぞうさん",gen:genAdd10,pad:"low",mul:1.3,fac:2},
+ {id:"h2",hidden:1,name:"かくし2 ひき算 0〜10",short:"ひき算 0〜10|（ランダム）",count:30,animal:"🦒",pet:"きりんさん",gen:genSub10,pad:"low",mul:1.3,fac:2},
+ {id:"h3",hidden:1,name:"かくし3 たし算（くり上がり）",short:"たし算|（くり上がりあり）",count:36,animal:"🦓",pet:"しまうまさん",gen:genAddCarry,pad:"high",mul:1.5,fac:2},
+ {id:"h4",hidden:1,name:"かくし4 ひき算（くり下がり）",short:"ひき算|（くり下がりあり）",count:36,animal:"🦄",pet:"ユニコーン",gen:genSubBorrow20,pad:"low",mul:1.5,fac:2},
+ {id:"h5",hidden:1,name:"かくし5 たし算・ひき算 0〜10",short:"たし算・ひき算 0〜10|（まぜまぜ）",count:36,animal:"🌰",img:"img/maron.webp",imgHappy:"img/maron-happy.webp",pet:"まろんちゃん",gen:genMix10,pad:"low",mul:1.5,fac:2}
+];
 var STAGES=[
  {id:1,name:"ステージ1 タイル算",short:"タイル算",count:22,animal:"🐤",gen:genTile,pad:"low",mul:1},
  {id:2,name:"ステージ2 たし算1",short:"たし算1|（くり上がりなし）",count:18,animal:"🐰",gen:genAdd1,pad:"low",mul:1},
@@ -676,6 +722,12 @@ var STAGES=[
  {id:6,name:"ステージ6 たし算",short:"たし算|（くり上がりあり）",count:36,animal:"🐻",gen:genAddCarry,pad:"high",mul:1.3},
  {id:7,name:"ステージ7 ひき算",short:"ひき算|（くり下がりあり）",count:36,animal:"🦁",gen:genSubBorrow,pad:"low",mul:1.3}
 ];
+/* どうぶつの みため：がぞう(img)が あれば がぞう（よみこめない ときは えもじ）、なければ えもじ。happy=よろこびの ポーズ */
+function ani(st,happy){
+  var src=happy&&st.imgHappy?st.imgHappy:st.img;
+  return src?'<img class="aimg" alt="" src="'+src+'" onerror="this.replaceWith(document.createTextNode(\''+st.animal+'\'))">':st.animal;
+}
+function secretUnlocked(){ return STAGES.every(function(x){ return stageSave(x.id).clears>=3; }); }
 function decoFor(clears){ return clears>=3?"👑":(clears>=2?"🎀":""); }
 
 /* =====================================================================
@@ -857,14 +909,14 @@ function confetti(big){
 
 /* ---------- screens ---------- */
 function show(id){
-  ["scr-home","scr-play","scr-gacha","scr-zukan","scr-forest","scr-result"].forEach(function(s){ $(s).classList.toggle("on",s===id); });
+  ["scr-home","scr-secret","scr-play","scr-gacha","scr-zukan","scr-forest","scr-result"].forEach(function(s){ $(s).classList.toggle("on",s===id); });
   window.scrollTo(0,0);
   curScene=id.replace("scr-",""); syncBgm();
   syncNav();
 }
 function syncNav(){
   document.body.classList.toggle("hasnav",curScene!=="play");
-  document.querySelectorAll(".nav button").forEach(function(b){ if(b.getAttribute("data-go")===curScene) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".nav button").forEach(function(b){ if(b.getAttribute("data-go")===(curScene==="secret"?"home":curScene)) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
 }
 /* ガチャの あんない（！と けっかの ボタン）は 10かい まわせる ときだけ */
 function canPull(){ return save.coins>=ECON.price*ECON.tenPullPays && !allComplete(); }
@@ -874,33 +926,45 @@ function go(name){
   if(name==="gacha"){ resetGachaView(); renderGacha(); buildDome(); }
   else if(name==="zukan") renderZukan();
   else if(name==="forest") renderForest();
+  else if(name==="secret") renderSecret();
   else renderHome();
   show("scr-"+name);
 }
-function coinDisplays(){ ["coinHome","coinPlay","coinGacha","coinZukan","coinForest"].forEach(function(id){ $(id).textContent=save.coins; });
+function coinDisplays(){ ["coinHome","coinSecret","coinPlay","coinGacha","coinZukan","coinForest"].forEach(function(id){ $(id).textContent=save.coins; });
   $("navGacha").classList.toggle("can",canPull());
   $("resultGacha").style.display=canPull()?"block":"none";
 }
 
 /* ---------- home ---------- */
-function renderHome(){
-  coinDisplays();
-  var list=$("stageList"); list.innerHTML="";
-  STAGES.forEach(function(st){
+function stageButton(st){
     var sv=stageSave(st.id);
     var b=document.createElement("button"); b.className="stage";
     var stars=""; for(var i=1;i<=3;i++) stars+='<span class="'+(i<=sv.clears?"":"off")+'">★</span>';
     var meta='<span class="nb">'+st.count+'もん</span> ・ <span class="nb">クリア目標 へいきん'+ECON.clearAvg+'びょう</span>';
     if(sv.best!=null) meta+='<br><span class="nb">ベスト '+fmt(sv.best)+'</span>'+(sv.best/st.count>ECON.clearAvg?' ・ <span class="nb">クリアまで あと '+((sv.best/st.count-ECON.clearAvg)*st.count).toFixed(1)+'びょう</span>':' ・ <span class="nb">クリアずみ</span>');
     else if(sv.bestReach>0) meta+='<br><span class="nb">🚩 '+sv.bestReach+'もんまで がんばった</span>';
-    b.innerHTML='<div class="animal'+(sv.clears===0?" locked":"")+'">'+st.animal+(decoFor(sv.clears)?'<span class="deco">'+decoFor(sv.clears)+'</span>':"")+'</div><div class="info"><div class="name">'+st.short.split('|').map(function(x){return '<span style="white-space:nowrap">'+x+'</span>';}).join(' ')+'</div><div class="meta">'+meta+'</div></div><div class="stars">'+stars+'<div style="font-size:11px;color:var(--muted);letter-spacing:0">'+Math.min(sv.clears,3)+'/3</div></div>';
+    b.innerHTML='<div class="animal'+(sv.clears===0?" locked":"")+'">'+ani(st)+(decoFor(sv.clears)?'<span class="deco">'+decoFor(sv.clears)+'</span>':"")+'</div><div class="info"><div class="name">'+st.short.split('|').map(function(x){return '<span style="white-space:nowrap">'+x+'</span>';}).join(' ')+'</div><div class="meta">'+meta+'</div></div><div class="stars">'+stars+'<div style="font-size:11px;color:var(--muted);letter-spacing:0">'+Math.min(sv.clears,3)+'/3</div></div>';
     b.addEventListener("click",function(){ openMode(st); });
-    list.appendChild(b);
-  });
+    return b;
+}
+function renderSecret(){
+  coinDisplays(); var list=$("secretList"); list.innerHTML="";
+  HSTAGES.forEach(function(st){ list.appendChild(stageButton(st)); });
+}
+function renderHome(){
+  coinDisplays();
+  var list=$("stageList"); list.innerHTML="";
+  STAGES.forEach(function(st){ list.appendChild(stageButton(st)); });
   var rb=document.createElement("button"), ok=hasMiss(); rb.className="stage review"+(ok?"":" off");
   rb.innerHTML='<div class="animal">📒</div><div class="info"><div class="name">ふくしゅう</div><div class="meta">'+(ok?'コインを見ながらふくしゅうしよう！':'まちがえた もんだいが たまると つかえるよ')+'</div></div>';
   rb.addEventListener("click",function(){ if(hasMiss()) startReview(); });
   list.appendChild(rb);
+  if(secretUnlocked()){
+    var sb=document.createElement("button"); sb.className="stage secret";
+    sb.innerHTML='<div class="animal">🔓'+(save.secretSeen?'':'<span class="deco" style="font-size:13px;top:-8px;right:-14px;background:#e11d48;color:#fff;border-radius:999px;padding:1px 6px;font-weight:800">NEW</span>')+'</div><div class="info"><div class="name">かくしコース</div><div class="meta">ぜんぶ ★3の ひとだけの コース！ 5つの コースが あるよ</div></div>';
+    sb.addEventListener("click",function(){ save.secretSeen=true; persist(); go("secret"); });
+    list.appendChild(sb);
+  }
   var bests=STAGES.map(function(st){ return stageSave(st.id).best; });
   if(bests.every(function(x){ return x!=null; })){ var avg=bests.reduce(function(a,b){return a+b;},0)/7; $("anzanTimeCard").style.display="block"; $("anzanTimeVal").textContent=avg.toFixed(1)+" びょう"; }
   else $("anzanTimeCard").style.display="none";
@@ -1128,11 +1192,11 @@ $("cpStop").addEventListener("click",function(){
   showPartial();
 });
 $("quitBtn").addEventListener("click",function(){
-  if(timerInt) clearInterval(timerInt); if(G&&G.cd) G.cd.forEach(clearTimeout); G=null; renderHome(); show("scr-home");
+  if(timerInt) clearInterval(timerInt); if(G&&G.cd) G.cd.forEach(clearTimeout); var hid=G&&G.stage&&G.stage.hidden; G=null; if(hid){ renderSecret(); show("scr-secret"); } else { renderHome(); show("scr-home"); }
 });
 
 /* ---------- ほうしゅう ---------- */
-function stageFactor(id){ return 1+(id-1)/6; }
+function stageFactor(id){ return typeof id==="number"?1+(id-1)/6:2; }
 function r5(x){ return Math.max(5,Math.round(x/5)*5); }
 function cpCoin(st){ return Math.max(1,Math.round(ECON.run.checkpoint*st.mul)); }
 function runReward(st,mode,avg,clearNo){
@@ -1164,25 +1228,26 @@ function finishGame(){
   G.finished=true; if(timerInt) clearInterval(timerInt);
   $("fill").style.width="100%"; $("car").style.left="97%";
   var st=G.stage, total=totalSec(), avg=total/st.count, cleared=avg<=ECON.clearAvg;
-  var sv=stageSave(st.id);
+  var sv=stageSave(st.id), wasOpen=secretUnlocked();
   var isBest=false;
   if(sv.best==null||total<sv.best){ sv.best=total; isBest=true; }
   var clearNo=0; if(cleared){ sv.clears=Math.min(sv.clears+1,99); clearNo=sv.clears; }
   var rw=runReward(st,G.mode,avg,clearNo);
   save.coins+=rw.total;
   var fm=checkForest();
+  if(!wasOpen&&secretUnlocked()) fm+=(fm?"<br>":"")+"🔓 かくしコースが ひらいたよ！ ホームの いちばん したを みてね";
   persist(); coinDisplays();
   /* result html */
   var deco=decoFor(sv.clears);
   var html="";
   if(cleared){
     var lvl = sv.clears>=3 ? "ほんとうの クリア！" : (sv.clears===2 ? "レベルアップ！" : "なかまに なった！");
-    html+='<div class="resultAnimal bounce">'+st.animal+(deco?'<span class="deco">'+deco+'</span>':"")+'</div>';
+    html+='<div class="resultAnimal bounce">'+ani(st,true)+(deco?'<span class="deco">'+deco+'</span>':"")+'</div>';
     html+='<div><span class="badge">'+lvl+'</span></div>';
     if(sv.clears>=3) html+='<p style="font-weight:800">3かい クリア！ '+st.short.replace('|','')+' は かんぺきです🏆</p>';
     else html+='<p style="font-weight:700">あと '+(3-sv.clears)+'かい クリアで ほんとうの クリア</p>';
   } else {
-    html+='<div class="resultAnimal">'+st.animal+'</div>';
+    html+='<div class="resultAnimal">'+ani(st)+'</div>';
     html+='<h3 style="margin:6px 0">ゴール！</h3><p style="font-weight:700">クリアまで あと すこし。へいきん '+ECON.clearAvg+'びょうを めざそう。</p>';
   }
   html+='<div class="stat"><span class="nb">タイム '+total.toFixed(1)+'びょう</span> ・ <span class="nb">へいきん '+avg.toFixed(2)+'びょう／問</span><br><span class="nb" style="color:var(--gray);font-size:13px">まちがい '+G.mistakes+'回（ペナルティ +'+G.mistakes+'びょう）</span>';
@@ -1201,6 +1266,8 @@ function showPartial(){
   $("retryBtn").textContent="もういちど（おなじモード）";
   show("scr-result");
 }
+$("resultStages").addEventListener("click",function(){ cancelGacha(); if(G&&G.stage&&G.stage.hidden){ renderSecret(); show("scr-secret"); } else { renderHome(); show("scr-home"); } });
+$("secretBack").addEventListener("click",function(){ renderHome(); show("scr-home"); });
 $("retryBtn").addEventListener("click",function(){ if(!G) return; if(G.mode==="review") startReview(); else startGame(G.stage,G.mode); });
 
 /* =====================================================================
@@ -1578,6 +1645,21 @@ function renderForest(){
       itm.appendChild(el);
     });
   });
+  /* かくしコースを クリアした どうぶつは くさちを うろうろ あるく */
+  var RZ=[[74,14,58,26],[83,52,86,31],[90,8,44,38],[78,40,80,22],[87,18,70,34]];
+  HSTAGES.forEach(function(st,i){
+    var sv=stageSave(st.id); if(sv.clears<1) return;
+    var r=RZ[i%RZ.length], y=r[0], sc=0.58+(y-38)/58*0.8, size=Math.round(46*sc);
+    var w=document.createElement("div"); w.className="roam"; w.style.top=y+"%"; w.style.zIndex=Math.round(y*10);
+    w.style.setProperty("--x1",r[1]+"%"); w.style.setProperty("--x2",r[2]+"%"); w.style.left=r[1]+"%"; w.style.animationDuration=r[3]+"s"; w.style.animationDelay=(-i*7)+"s";
+    var bt=document.createElement("button"); bt.className="fitem animal roamer"; bt.setAttribute("aria-label",st.pet);
+    var fc=document.createElement("span"); fc.className="face"+(st.img?" noflip":""); fc.style.animationDuration=r[3]+"s"; fc.style.animationDelay=(-i*7)+"s";
+    var e=document.createElement("span"); e.className="e"; e.style.fontSize=size+"px"; e.style.setProperty("--d",(-i*0.9)+"s");
+    if(st.img){ e.innerHTML=ani(st); var im=e.firstChild; if(im&&im.style){ im.style.width=im.style.height=Math.round(size*1.15)+"px"; } } else e.textContent=st.animal;
+    fc.appendChild(e); bt.appendChild(fc);
+    bt.addEventListener("click",function(){ var m=$("forestMsgCard"); m.style.display="block"; m.textContent=(st.img?"":st.animal+" ")+st.pet+"（"+st.short.replace("|","")+"）の なかま！ "+"★".repeat(Math.min(sv.clears,3)); });
+    w.appendChild(bt); itm.appendChild(w);
+  });
   var fg=document.createElement("div"); fg.className="fl fg"; fg.innerHTML=svgEl(fgSvg(lv)); fg.style.zIndex=9999; f.appendChild(fg);
   fresh.forEach(function(id){ seen[id]=true; });
   if(fresh.length) persist();
@@ -1586,7 +1668,12 @@ function renderForest(){
   var mates=$("mates"); mates.innerHTML="";
   STAGES.forEach(function(st){
     var sv=stageSave(st.id), d=document.createElement("div"); d.className="mate";
-    d.innerHTML='<div class="animal'+(sv.clears===0?" locked":"")+'">'+st.animal+(decoFor(sv.clears)?'<span class="deco">'+decoFor(sv.clears)+'</span>':"")+'</div>ステージ'+st.id+'<br><span style="color:var(--amber)">'+"★".repeat(Math.min(sv.clears,3))+'<span style="color:var(--line)">'+"★".repeat(3-Math.min(sv.clears,3))+'</span></span>';
+    d.innerHTML='<div class="animal'+(sv.clears===0?" locked":"")+'">'+ani(st)+(decoFor(sv.clears)?'<span class="deco">'+decoFor(sv.clears)+'</span>':"")+'</div>ステージ'+st.id+'<br><span style="color:var(--amber)">'+"★".repeat(Math.min(sv.clears,3))+'<span style="color:var(--line)">'+"★".repeat(3-Math.min(sv.clears,3))+'</span></span>';
+    mates.appendChild(d);
+  });
+  if(secretUnlocked()) HSTAGES.forEach(function(st){
+    var sv=stageSave(st.id), d=document.createElement("div"); d.className="mate";
+    d.innerHTML='<div class="animal'+(sv.clears===0?" locked":"")+'">'+ani(st)+(decoFor(sv.clears)?'<span class="deco">'+decoFor(sv.clears)+'</span>':"")+'</div>'+st.pet+'<br><span style="color:var(--amber)">'+"★".repeat(Math.min(sv.clears,3))+'<span style="color:var(--line)">'+"★".repeat(3-Math.min(sv.clears,3))+'</span></span>';
     mates.appendChild(d);
   });
 }
@@ -1608,7 +1695,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Enter"){
     var btn=e.target.closest?e.target.closest("button"):null;
     if(btn&&!btn.closest("#pad")) return;            /* Tabで えらんだ ボタンは そのまま おせる */
-    e.preventDefault(); if(!e.repeat) answer(10); return;
+    e.preventDefault(); if(!e.repeat) answer(padHigh?20:10); return;
   }
   if(!/^[0-9]$/.test(e.key)||e.repeat) return;
   var v=Number(e.key);
