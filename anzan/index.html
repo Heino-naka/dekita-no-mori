@@ -366,6 +366,32 @@ body.hasnav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @keyframes faceflip{0%,49.9%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
 .roamer .e{animation-duration:.9s}
 @media (prefers-reduced-motion: reduce){.roam,.roamer .face{animation:none}.roamer .e{animation:none}}
+/* ===== もり：よこに ひろい せかい（スクロール） ===== */
+.forest{height:600px;touch-action:auto}
+.fl{left:0;right:auto;transition:none;width:100%}
+.fl.sky{width:106%;transform:translateX(calc(var(--sx,0)*-.06px))}
+.fl.mnt{width:118%;transform:translateX(calc(var(--sx,0)*-.18px))}
+.fl.hil{width:145%;transform:translateX(calc(var(--sx,0)*-.45px))}
+.fl.fg{left:0;right:0;width:auto}
+.fscroll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;outline:none}
+.fscroll::-webkit-scrollbar{display:none}
+.fscroll:active{cursor:grabbing}
+.fworld{position:relative;width:200%;height:100%}
+.wgnd{position:absolute;inset:0;pointer-events:none}
+.wgnd svg{display:block;width:100%;height:100%}
+.witm{position:absolute;inset:0}
+.decor{position:absolute;transform:translate(-50%,-90%);pointer-events:none;line-height:1;filter:drop-shadow(0 2px 1px rgba(10,40,10,.25))}
+.fitem.far .e{filter:saturate(.88) brightness(1.04)}
+.decor.bgtree{opacity:.88;filter:saturate(.75) brightness(1.1);}
+.fhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:10000;background:rgba(255,255,255,.88);color:#1f6b41;font-weight:800;font-size:13px;border-radius:999px;padding:7px 14px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:opacity .6s}
+.fhint.gone{opacity:0}
+.farrow{position:absolute;top:50%;margin-top:-22px;z-index:10000;width:44px;height:44px;min-height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.72);color:#1f6b41;font-size:16px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:opacity .25s;padding:0}
+.farrow.l{left:8px}.farrow.r{right:8px}
+.farrow.off{opacity:0;pointer-events:none}
+.fleaves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9998}
+.fleaves i{position:absolute;top:-30px;font-style:normal;font-size:16px;opacity:.75;animation:leaffall 16s linear infinite}
+@keyframes leaffall{0%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(22px,150px) rotate(90deg)}50%{transform:translate(-14px,300px) rotate(200deg)}75%{transform:translate(18px,450px) rotate(290deg)}100%{transform:translate(0,640px) rotate(380deg)}}
+@media (prefers-reduced-motion: reduce){.fleaves{display:none}.fhint{transition:none}}
 </style>
 </head>
 <body>
@@ -1576,38 +1602,84 @@ function hilSvg(P,lv){
   o+='<rect y="236" width="390" height="40" fill="#fff" opacity=".10"/>';
   return o;
 }
-function gndSvg(P,lv){
-  var R=rng(27+lv), o='<defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.g1+'"/><stop offset="1" stop-color="'+P.g2+'"/></linearGradient>'+
-   '<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f7"/><stop offset="1" stop-color="#7fbfe0"/></linearGradient></defs>'+
-   '<path d="M0 282 Q110 258 230 278 T390 270 L390 470 L0 470Z" fill="url(#gg)"/>';
-  /* ちいさな いけ（レベル2〜） */
-  if(lv>=1) o+='<ellipse cx="300" cy="352" rx="56" ry="13" fill="#6fa86a" opacity=".6"/><ellipse cx="300" cy="351" rx="50" ry="10" fill="url(#wg)"/><ellipse cx="288" cy="349" rx="16" ry="2.4" fill="#fff" class="ripple"/><ellipse cx="312" cy="354" rx="11" ry="1.8" fill="#fff" class="ripple" style="animation-delay:1.2s"/>';
-  /* みち（くねくね。ちかく ほど ひろい） */
-  o+='<path d="M170 282 C178 320 120 340 132 372 C146 408 60 430 70 470 L190 470 C190 430 214 410 196 372 C182 342 214 320 190 282Z" fill="#e8d7ae" opacity="'+(lv>=1?".55":".4")+'"/>';
-  /* ちいさな いし */
-  for(var i=0;i<16;i++){ var x=R()*390, y=300+R()*160, w=2+R()*3+(y-300)/60; o+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+w.toFixed(1)+'" ry="'+(w*0.6).toFixed(1)+'" fill="#c9c3b2" opacity=".6"/>'; }
-  /* くさの たば（ちかい ほど おおきい） */
-  var n=60+lv*14;
-  for(var j=0;j<n;j++){ var gx=R()*390, gy=292+R()*176, k=0.6+(gy-292)/176*1.6, h=5*k;
-    o+='<path d="M'+gx.toFixed(1)+' '+gy.toFixed(1)+' q'+(-2*k).toFixed(1)+' '+(-h).toFixed(1)+' '+(-3*k).toFixed(1)+' '+(-h*1.2).toFixed(1)+' M'+gx.toFixed(1)+' '+gy.toFixed(1)+' q'+(.5*k).toFixed(1)+' '+(-h*1.1).toFixed(1)+' '+(.8*k).toFixed(1)+' '+(-h*1.5).toFixed(1)+' M'+gx.toFixed(1)+' '+gy.toFixed(1)+' q'+(2*k).toFixed(1)+' '+(-h*.9).toFixed(1)+' '+(3.4*k).toFixed(1)+' '+(-h*1.1).toFixed(1)+'" stroke="'+(j%3?'#4f9a4f':'#7dc267')+'" stroke-width="'+(0.9*k).toFixed(1)+'" stroke-linecap="round" fill="none" opacity=".8"/>'; }
-  return o;
-}
 function raySvg(){
   return '<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0" stop-opacity=".55"/><stop offset="1" stop-color="#fffbd0" stop-opacity="0"/></linearGradient></defs>'+
    '<g class="ray" style="mix-blend-mode:screen"><polygon points="250,0 300,0 150,360 70,360" fill="url(#rg)"/><polygon points="300,0 335,0 250,380 190,380" fill="url(#rg)" opacity=".7"/><polygon points="205,0 235,0 80,330 30,330" fill="url(#rg)" opacity=".6"/></g>';
 }
 function fgSvg(lv){
-  var o='<defs><radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#0a2a10" stop-opacity="0"/><stop offset="1" stop-color="#0a2a10" stop-opacity=".30"/></radialGradient></defs><rect width="390" height="470" fill="url(#vg)"/>';
-  if(lv>=3){ var R=rng(5); for(var i=0;i<(lv>=4?14:8);i++){ var x=20+R()*350, y=250+R()*180; o+='<circle class="ffly" cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.4+R()*1.2).toFixed(1)+'" fill="#fff6a0" style="animation-delay:'+(R()*3).toFixed(1)+'s"/><circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="5" fill="#fff6a0" opacity=".18"/>'; } }
+  var o='<defs><radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#0a2a10" stop-opacity="0"/><stop offset="1" stop-color="#0a2a10" stop-opacity=".30"/></radialGradient></defs><rect width="390" height="600" fill="url(#vg)"/>';
+  if(lv>=3){ var R=rng(5); for(var i=0;i<(lv>=4?14:8);i++){ var x=20+R()*350, y=285+R()*250; o+='<circle class="ffly" cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.4+R()*1.2).toFixed(1)+'" fill="#fff6a0" style="animation-delay:'+(R()*3).toFixed(1)+'s"/><circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="5" fill="#fff6a0" opacity=".18"/>'; } }
   return o;
 }
 /* どうぶつ・き・はなを ふかさ（y）ごとに おおきさを かえて ならべる */
-var BANDS={ki:{ys:[41,47,53],base:46},dobutsu:{ys:[61,67,73],base:40},hana:{ys:[83,89,95],base:33}};
-function slotPos(cat,idx){
-  var B=BANDS[cat], row=idx%3, col=Math.floor(idx/3), R=rng(idx*97+cat.length*13+3);
-  var x=12+col*22.5+(row===1?7:0)+(R()-.5)*5, y=B.ys[row]+(R()-.5)*2.4;
-  var sc=0.58+(y-38)/58*0.8;
-  return {x:x,y:y,size:Math.round(B.base*sc),sc:sc,z:Math.round(y*10)};
+/* =====================================================================
+   もりの はいち：おくから てまえへ「もり（き）→ そうげん（どうぶつ）→ はなばたけ（はな）」
+   よこに ひろい せかい（スクロール）。ばしょは ぜんぶ きまっていて、あつめても うごきません
+   ===================================================================== */
+var FZ=null, FH=600;
+function mk(x,y,base){ var sc=0.6+(y-50)/47*0.9; return {x:x,y:y,size:Math.round(base*sc),sc:sc,z:Math.round(y*10)}; }
+function layoutForest(){
+  if(FZ) return FZ;
+  FZ={pos:{},groves:[19,51,83],beds:[14,38,62,86]};
+  var R=rng(20261212), off=[-8.5,-3,2.5,8], ty=[52.5,56.5,51,57.5], fo=[-4.4,0,4.4], fy=[90,94,89];
+  itemsOf("ki").forEach(function(it,i){ var g=i%3, m=Math.floor(i/3); FZ.pos[it.id]=mk(FZ.groves[g]+off[m]+(R()-.5)*2.4, ty[m]+(R()-.5)*2.2, 58); });
+  itemsOf("dobutsu").forEach(function(it,i){ var slot=(i*5)%12; FZ.pos[it.id]=mk(6+slot*8+(R()-.5)*2.2, 63+((i*7)%5)*3.7+(R()-.5)*1.6, 40); });
+  itemsOf("hana").forEach(function(it,i){ var pt=i%4, m=Math.floor(i/4); FZ.pos[it.id]=mk(FZ.beds[pt]+fo[m]+(R()-.5)*1.4, fy[m]+(R()-.5)*1.6, 25); });
+  return FZ;
+}
+/* せかいの じめん（SVG）：もりの おく／そうげん／みち／いけ／はなばたけ／もや */
+function worldSvg(P,lv,WW,H){
+  var L=layoutForest(), R=rng(77+lv), o="", i, X=function(p){ return WW*p/100; }, Y=function(p){ return H*p/100; };
+  o+='<defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.g1+'"/><stop offset="1" stop-color="'+P.g2+'"/></linearGradient>'+
+     '<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f7"/><stop offset="1" stop-color="#7fbfe0"/></linearGradient>'+
+     '<linearGradient id="fzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3d1a" stop-opacity=".42"/><stop offset="1" stop-color="#0d3d1a" stop-opacity="0"/></linearGradient>'+
+     '<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+  /* じめんの うえの ふち（なみうつ） */
+  var n=Math.ceil(WW/80), pts=[];
+  for(i=0;i<=n;i++) pts.push([i*WW/n, 254+Math.sin(i*1.25)*7+R()*7]);
+  var d='M0 '+H+' L'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(i=1;i<n;i++){ var mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2; d+=' Q'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1)+' '+mx.toFixed(1)+' '+my.toFixed(1); }
+  d+=' L'+WW+' '+pts[n][1].toFixed(1)+' L'+WW+' '+H+'Z';
+  o+='<path d="'+d+'" fill="url(#gg)"/>';
+  /* もりの おく：こい みどりの かげと、とおくの きの ならび */
+  o+='<rect y="256" width="'+WW+'" height="120" fill="url(#fzg)"/>';
+  for(i=0;i<Math.round(WW/11);i++){ var cx=R()*WW, cy=262+R()*40, rx=9+R()*13; o+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+rx.toFixed(1)+'" ry="'+(rx*1.1).toFixed(1)+'" fill="'+P.tree+'" opacity="'+(.5+R()*.35).toFixed(2)+'"/>'; }
+  L.groves.forEach(function(g){ o+='<ellipse cx="'+X(g).toFixed(1)+'" cy="'+Y(57.6).toFixed(1)+'" rx="'+(WW*0.1).toFixed(1)+'" ry="22" fill="#0b3a14" opacity=".24"/><ellipse cx="'+X(g).toFixed(1)+'" cy="'+Y(56)+'" rx="'+(WW*0.06).toFixed(1)+'" ry="12" fill="#0b3a14" opacity=".16"/>'; });
+  /* そうげんの ちがう みどり */
+  for(i=0;i<18;i++){ var ex=R()*WW, ey=372+R()*130, erx=40+R()*80; o+='<ellipse cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" rx="'+erx.toFixed(1)+'" ry="'+(8+R()*14).toFixed(1)+'" fill="'+(i%2?P.g1:P.g2)+'" opacity=".38"/>'; }
+  /* みち（おくは ほそく、てまえは ひろく） */
+  for(var t=0;t<=1.001;t+=0.02){ var py=276+t*(H-276-6), px=WW*(0.30+0.11*t)+Math.sin(t*5.4+0.7)*WW*0.07, rx2=4+t*34; o+='<ellipse cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" rx="'+rx2.toFixed(1)+'" ry="'+(rx2*0.36).toFixed(1)+'" fill="#e8d7ae" opacity="'+(lv>=1?".55":".4")+'"/>'; }
+  /* いけ */
+  o+='<ellipse cx="'+X(70).toFixed(1)+'" cy="'+(Y(72)+3).toFixed(1)+'" rx="68" ry="15" fill="#6fa86a" opacity=".6"/><ellipse cx="'+X(70).toFixed(1)+'" cy="'+Y(72).toFixed(1)+'" rx="62" ry="12" fill="url(#wg)"/><ellipse cx="'+(X(70)-18).toFixed(1)+'" cy="'+(Y(72)-2).toFixed(1)+'" rx="18" ry="2.6" fill="#fff" class="ripple"/><ellipse cx="'+(X(70)+16).toFixed(1)+'" cy="'+(Y(72)+3).toFixed(1)+'" rx="12" ry="2" fill="#fff" class="ripple" style="animation-delay:1.2s"/>';
+  /* いし */
+  for(i=0;i<26;i++){ var sx=R()*WW, sy=300+R()*290, sw=2+R()*3+(sy-300)/70; o+='<ellipse cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" rx="'+sw.toFixed(1)+'" ry="'+(sw*0.6).toFixed(1)+'" fill="#c9c3b2" opacity=".6"/>'; }
+  /* はなばたけ：つちの もりあがりと、さいた ちいさな はな（そだつほど ふえる） */
+  var cols=["#ff7aa8","#ffd24d","#ffffff","#b58cf0","#ff9a5c"];
+  L.beds.forEach(function(b,bi){
+    var bx=X(b), by=Y(92);
+    o+='<ellipse cx="'+bx.toFixed(1)+'" cy="'+(by+8).toFixed(1)+'" rx="'+(WW*0.085).toFixed(1)+'" ry="26" fill="#2f6e38" opacity=".30"/><ellipse cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" rx="'+(WW*0.075).toFixed(1)+'" ry="20" fill="#3f8a45" opacity=".40"/>';
+    for(var k=0;k<10+lv*6;k++){ var a2=R()*6.283, rr=Math.sqrt(R()); o+='<circle cx="'+(bx+Math.cos(a2)*rr*WW*0.07).toFixed(1)+'" cy="'+(by+6+Math.sin(a2)*rr*20).toFixed(1)+'" r="'+(1.4+R()*1.5).toFixed(1)+'" fill="'+cols[(k+bi)%cols.length]+'" opacity=".9"/>'; }
+  });
+  /* くさの たば（ちかい ほど おおきい） */
+  var nn=110+lv*28;
+  for(i=0;i<nn;i++){ var gx=R()*WW, gy=285+R()*(H-290), k2=0.6+(gy-285)/(H-285)*1.6, h=5*k2;
+    o+='<path d="M'+gx.toFixed(1)+' '+gy.toFixed(1)+' q'+(-2*k2).toFixed(1)+' '+(-h).toFixed(1)+' '+(-3*k2).toFixed(1)+' '+(-h*1.2).toFixed(1)+' M'+gx.toFixed(1)+' '+gy.toFixed(1)+' q'+(.5*k2).toFixed(1)+' '+(-h*1.1).toFixed(1)+' '+(.8*k2).toFixed(1)+' '+(-h*1.5).toFixed(1)+' M'+gx.toFixed(1)+' '+gy.toFixed(1)+' q'+(2*k2).toFixed(1)+' '+(-h*.9).toFixed(1)+' '+(3.4*k2).toFixed(1)+' '+(-h*1.1).toFixed(1)+'" stroke="'+(i%3?'#4f9a4f':'#7dc267')+'" stroke-width="'+(0.9*k2).toFixed(1)+'" stroke-linecap="round" fill="none" opacity=".8"/>'; }
+  /* ちへいせんの もや */
+  o+='<rect y="236" width="'+WW+'" height="90" fill="url(#mist)"/>';
+  return o;
+}
+/* かざり（ずかんに ない ちいさな しぜん）：そだつほど ふえる */
+function decorList(lv){
+  var L=layoutForest(), R=rng(555+lv), out=[], n=8+lv*4, i, k;
+  var kinds=[["🍄",16,"g"],["🪨",20,"m"],["🌿",22,"b"],["🌾",20,"m"],["🪵",24,"m"],["🍄",14,"g"],["🌿",20,"g"],["🌾",18,"m"]];
+  for(i=0;i<n;i++){
+    k=kinds[i%kinds.length]; var x,y;
+    if(k[2]==="g"){ x=L.groves[i%3]+(R()-.5)*18; y=58+R()*3.5; }
+    else if(k[2]==="b"){ x=L.beds[i%4]+(R()-.5)*14; y=85+R()*2; }
+    else { x=8+R()*84; y=66+R()*14; }
+    var sc=0.6+(y-50)/47*0.9; out.push({e:k[0],x:x,y:y,size:Math.round(k[1]*sc),z:Math.round(y*10)-5});
+  }
+  return out;
 }
 function renderForest(){
   var msg=checkForest(); if(msg) persist();
@@ -1617,23 +1689,31 @@ function renderForest(){
   $("forestBar").style.width=(sc/maxSc*100)+"%";
   var nextT=F.thresholds[lv+1];
   $("forestNext").textContent=nextT!=null?("あと "+(nextT-sc)+"で つぎの もりに そだつよ（ずかんの なかま・ステージの なかま）"):"いちばん ゆたかな もりだよ！ すごい！";
-  var f=$("forest"); f.className="forest lv"+(lv+1); f.innerHTML=""; f.style.setProperty("--px","0");
-  f.appendChild(layer("sky",skySvg(P,lv)));
-  f.appendChild(layer("mnt",mntSvg(P,lv)));
-  f.appendChild(layer("hil",hilSvg(P,lv)));
-  f.appendChild(layer("gnd",gndSvg(P,lv)));
-  if(lv>=2) f.appendChild(layer("hil",raySvg()));
-  var itm=document.createElement("div"); itm.className="fl itm"; f.appendChild(itm);
-  var seen=save.seen, fresh=[], W=itm.clientWidth||438;
+  var f=$("forest"); f.className="forest lv"+(lv+1); f.innerHTML=""; f.style.setProperty("--sx","0");
+  var FW=Math.max(280,Math.min(560,window.innerWidth)-32), WW=FW*2, VB="0 0 390 "+FH;
+  /* おくの けしき（スクロールに あわせて ゆっくり うごく） */
+  var bgl=function(cls,inner){ var d=layer(cls,inner,VB); f.appendChild(d); return d; };
+  bgl("sky",skySvg(P,lv)); bgl("mnt",mntSvg(P,lv)); bgl("hil",hilSvg(P,lv));
+  if(lv>=2) bgl("hil",raySvg());
+  /* スクロールする せかい */
+  var sc2=document.createElement("div"); sc2.className="fscroll"; sc2.tabIndex=0; sc2.setAttribute("aria-label","じぶんの もり（よこに うごかせます）");
+  var world=document.createElement("div"); world.className="fworld"; sc2.appendChild(world);
+  var gnd=document.createElement("div"); gnd.className="wgnd"; gnd.innerHTML='<svg viewBox="0 0 '+WW+' '+FH+'" preserveAspectRatio="none" aria-hidden="true">'+worldSvg(P,lv,WW,FH)+'</svg>'; world.appendChild(gnd);
+  var itm=document.createElement("div"); itm.className="witm"; world.appendChild(itm);
+  f.appendChild(sc2);
+  var seen=save.seen, fresh=[], L=layoutForest();
+  /* おくの もり：ずかんに ない かざりの き（ちいさく かすんで みえる） */
+  (function(){ var BR=rng(909), nb=26, i2; for(i2=0;i2<nb;i2++){ var bx=1.5+i2*(97/nb)+(BR()-.5)*2.6, by=43.5+BR()*7, bsz=Math.round(54*(0.6+(by-50)/47*0.9)); var bt2=document.createElement("span"); bt2.className="decor bgtree"; bt2.textContent=(i2%3===1)?"🌳":"🌲"; bt2.setAttribute("aria-hidden","true"); bt2.style.left=bx+"%"; bt2.style.top=by+"%"; bt2.style.fontSize=bsz+"px"; bt2.style.zIndex=Math.round(by*10)-40; itm.appendChild(bt2); } })();
+  decorList(lv).forEach(function(dc){ var el=document.createElement("span"); el.className="decor"; el.textContent=dc.e; el.setAttribute("aria-hidden","true"); el.style.left=dc.x+"%"; el.style.top=dc.y+"%"; el.style.fontSize=dc.size+"px"; el.style.zIndex=dc.z; itm.appendChild(el); });
   CATS.forEach(function(c){
     itemsOf(c.id).forEach(function(it,idx){
-      var pos=slotPos(c.id,idx), has=!!save.collection[it.id], el, sh=document.createElement("i");
+      var pos=L.pos[it.id], has=!!save.collection[it.id], el, sh=document.createElement("i");
       var wpx=Math.round(pos.size*0.95);
       sh.className="fsh"; sh.style.left=pos.x+"%"; sh.style.top=pos.y+"%"; sh.style.width=wpx+"px"; sh.style.height=Math.round(pos.size*0.24)+"px"; sh.style.zIndex=pos.z-1; if(!has) sh.style.opacity=".35";
       itm.appendChild(sh);
       if(has){
         el=document.createElement("button");
-        el.className="fitem"+(c.id==="dobutsu"?" animal":"")+(it.star===3?" rare":"")+(!seen[it.id]?" fnew":"");
+        el.className="fitem"+(c.id==="dobutsu"?" animal":"")+(c.id==="ki"?" far":"")+(it.star===3?" rare":"")+(!seen[it.id]?" fnew":"");
         var e=document.createElement("span"); e.className="e"; e.textContent=it.emo; e.style.fontSize=pos.size+"px"; e.style.setProperty("--d",(-(idx*0.73%4)).toFixed(2)+"s"); el.appendChild(e);
         el.setAttribute("aria-label",it.name+" ★"+it.star);
         el.addEventListener("click",function(){ openZ(it); });
@@ -1645,11 +1725,11 @@ function renderForest(){
       itm.appendChild(el);
     });
   });
-  /* かくしコースを クリアした どうぶつは くさちを うろうろ あるく */
-  var RZ=[[74,14,58,26],[83,52,86,31],[90,8,44,38],[78,40,80,22],[87,18,70,34]];
+  /* かくしコースを クリアした どうぶつは そうげんを うろうろ あるく */
+  var RZ=[[65,6,26,26],[71,38,60,31],[77,70,92,38],[67,22,44,22],[75,52,76,34]];
   HSTAGES.forEach(function(st,i){
     var sv=stageSave(st.id); if(sv.clears<1) return;
-    var r=RZ[i%RZ.length], y=r[0], sc=0.58+(y-38)/58*0.8, size=Math.round(46*sc);
+    var r=RZ[i%RZ.length], y=r[0], size=Math.round(46*(0.6+(y-50)/47*0.9));
     var w=document.createElement("div"); w.className="roam"; w.style.top=y+"%"; w.style.zIndex=Math.round(y*10);
     w.style.setProperty("--x1",r[1]+"%"); w.style.setProperty("--x2",r[2]+"%"); w.style.left=r[1]+"%"; w.style.animationDuration=r[3]+"s"; w.style.animationDelay=(-i*7)+"s";
     var bt=document.createElement("button"); bt.className="fitem animal roamer"; bt.setAttribute("aria-label",st.pet);
@@ -1660,7 +1740,24 @@ function renderForest(){
     bt.addEventListener("click",function(){ var m=$("forestMsgCard"); m.style.display="block"; m.textContent=(st.img?"":st.animal+" ")+st.pet+"（"+st.short.replace("|","")+"）の なかま！ "+"★".repeat(Math.min(sv.clears,3)); });
     w.appendChild(bt); itm.appendChild(w);
   });
-  var fg=document.createElement("div"); fg.className="fl fg"; fg.innerHTML=svgEl(fgSvg(lv)); fg.style.zIndex=9999; f.appendChild(fg);
+  /* てまえの えんしゅつ：かげ・ほたる・おちば・とり */
+  var fg=document.createElement("div"); fg.className="fl fg"; fg.innerHTML=svgEl(fgSvg(lv),VB); fg.style.zIndex=9999; f.appendChild(fg);
+  if(lv>=1){ var lf=document.createElement("div"); lf.className="fleaves"; lf.setAttribute("aria-hidden","true"); for(var q=0;q<4+lv*2;q++){ var li=document.createElement("i"); li.textContent=q%3?"🍃":"🍂"; li.style.left=((q*37+11)%96)+"%"; li.style.animationDelay=(-q*2.3)+"s"; li.style.animationDuration=(14+(q%4)*3)+"s"; lf.appendChild(li); } f.appendChild(lf); }
+  /* スクロール：おくの けしきを ゆっくり ずらす／やじるし／マウスの ドラッグ */
+  var hint=document.createElement("div"); hint.className="fhint"; hint.textContent="👆 よこに うごかして もりを みよう"; f.appendChild(hint);
+  var bl=document.createElement("button"), br=document.createElement("button");
+  bl.className="farrow l off"; bl.textContent="◀"; bl.setAttribute("aria-label","ひだりへ"); br.className="farrow r"; br.textContent="▶"; br.setAttribute("aria-label","みぎへ");
+  f.appendChild(bl); f.appendChild(br);
+  function onScroll(){ if(!sc2.clientWidth) return; var x=sc2.scrollLeft, mx=sc2.scrollWidth-sc2.clientWidth; f.style.setProperty("--sx",x.toFixed(0)); bl.classList.toggle("off",x<8); br.classList.toggle("off",x>mx-8); if(x>24) hint.classList.add("gone"); }
+  sc2.addEventListener("scroll",onScroll,{passive:true}); onScroll(); [60,400].forEach(function(ms){ setTimeout(onScroll,ms); }); window.addEventListener("resize",onScroll);
+  setTimeout(function(){ hint.classList.add("gone"); },7000);
+  bl.addEventListener("click",function(){ sc2.scrollBy({left:-sc2.clientWidth*0.7,behavior:RM?"auto":"smooth"}); });
+  br.addEventListener("click",function(){ sc2.scrollBy({left:sc2.clientWidth*0.7,behavior:RM?"auto":"smooth"}); });
+  var drag=null, moved=false;
+  sc2.addEventListener("pointerdown",function(ev){ if(ev.pointerType!=="mouse") return; drag={x:ev.clientX,l:sc2.scrollLeft}; moved=false; });
+  window.addEventListener("pointermove",function(ev){ if(!drag||!sc2.isConnected) return; var dx=ev.clientX-drag.x; if(Math.abs(dx)>5) moved=true; sc2.scrollLeft=drag.l-dx; });
+  window.addEventListener("pointerup",function(){ drag=null; });
+  sc2.addEventListener("click",function(ev){ if(moved){ ev.preventDefault(); ev.stopPropagation(); moved=false; } },true);
   fresh.forEach(function(id){ seen[id]=true; });
   if(fresh.length) persist();
   var mc=$("forestMsgCard"), line=msg||(fresh.length?"✨ あたらしい なかまが "+fresh.length+"こ ふえたよ！":"");
@@ -1677,12 +1774,7 @@ function renderForest(){
     mates.appendChild(d);
   });
 }
-(function(){
-  var f=$("forest");
-  function mv(e){ var r=f.getBoundingClientRect(), t=e.touches?e.touches[0]:e; f.style.setProperty("--px",(((t.clientX-r.left)/r.width-.5)*-2).toFixed(2)); }
-  f.addEventListener("pointermove",mv); f.addEventListener("touchmove",mv,{passive:true});
-  f.addEventListener("pointerleave",function(){ f.style.setProperty("--px","0"); });
-})();
+
 
 /* keyboard support
    すうじ 0〜9（テンキーが 11〜19 の ときは 1〜9 で 11〜19）／ Enter で 10 */
