@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<meta name="description" content="たし算・ひき算の暗算レースゲーム。タイル算からくり上がり・くり下がりまで、小さなステップで進みます。無料・登録なし。">
+<meta name="author" content="へいなか">
+<link rel="canonical" href="https://heino-naka.github.io/dekita-no-mori/anzan/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="できたの森">
+<meta property="og:title" content="あんざんレース｜できたの森">
+<meta property="og:description" content="たし算・ひき算の暗算レースゲーム。タイル算からくり上がり・くり下がりまで、小さなステップで進みます。無料・登録なし。">
+<meta property="og:url" content="https://heino-naka.github.io/dekita-no-mori/anzan/">
+<meta property="og:image" content="https://heino-naka.github.io/dekita-no-mori/anzan/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="あんざんレース。たし算・ひき算の暗算ゲーム">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%232c8a5a%27/%3E%3Cpath%20d%3D%27M40%2016h20v24h24v20H60v24H40V60H16V40h24z%27%20fill%3D%27%23fff%27/%3E%3Ccircle%20cx%3D%2777%27%20cy%3D%2777%27%20r%3D%2711%27%20fill%3D%27%23ffc93c%27/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAwFBMVEX/////yTz+yDz8yDz7yDz6xzz5xzz3xjzzxT3yxT3vxD7twz7swj7mwT/kwT/ev0DavkDRu0LEt0S+tUW3s0WysUersEeor0ifrEmZqkqWqkuRqEuMpkuIpUyHpU2EpE2Co02Ao018oU15oU5hp4Nyn1BunU9pnVFkmlJimlJXoXtWoXtcmFNal1NYl1NTllRNlFRMk1VLk1VIk1ZGkVZDkFZAkFc/j1c+kFc4jVg0jVgyi1kwi1kuilksilosilkidjemAAADc0lEQVR4Xu3diVITURCFYS4YBRREkGIJKIsCKgiyKdvw/m9lRaSQMDPnT6rpe1P29wBdP4cIyVilY9UIGhvB5oh2Ey8PL7G0l1jaSyztJZb2Ekt7iaW9xNJeYmkvsbSXWNpLLO3FbOlPgNUXZRY9BkS0BTB0LG0ilhbsXmeAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqHsDgE0SrE7BKgYyu4QQKMUu0OAiqFaD30FIc/kW9sXENGGYmkvsbSXWNpLLO0llvYSS3uJpb3E0l5iaS+xtJdY2kss7SWW9hJLe4mlvcTSXv6zpQdBvgWD3Bv671wGEdGC3bcMUDGU3SGARil2hwAVQ9kdAmiUYncIUDGU3SGARil2hwAVQ9kdAlqjzg5ORir6eGPhbeqZnV87BOX5l75cnfkTfG966Vx1546+XJt+lNzzallkZ47+cfey6De5V/C7vL3J2uaUJjaLfWu6OdHQnFJaumnOzvny2O80N6e0UWT08eu25tTZb6zOuPR8a3NKs1dN1fmid0VzSt3iom/mZPTkr4bqbEtvyOaUlkqLrv+t8ljnor4619JHYOiUPpcV3UXR78uKfoeip65rq3O9PF6i6HRUUvQVa04HJUWfwuidkqIPYHT9u6ZMr+lzGF3U0tet70of1H/MzbR09YZNXf9hMVe0el96Z+q2pD+I1TpaurDfiIcoequsX+O3j5/Q1Bs/Kyu6WgRTz5X2fvrnlK5u+mib66dHVa3K6IXiPiNWF+pH9UT9W7zK8P8oAo+n+76rX160b73+/M89wL962//P3m6Pt1WvODxhGsbHluimT+KmL4+h7D19OH2n4/PUdDin9U8Spus/sdwz+5E3pMuVp58WxxebHi39lTu6qk763/DNfVcD5I+uqqPuw3O9meX9+rej/yohute9u/2hu7a1I0cu4KfHkApZejAR7SWW9hJLe4mlvcTSXmJpL7G0l1jaSyztZSSX/g0FnGCHGzCWhwAAAABJRU5ErkJggg==">
 <title>できたの森 ｜ あんざんレース</title>
 <style>
 /* M PLUS Rounded 1c (c) The M+ Project Authors / subset — SIL Open Font License 1.1 (https://openfontlicense.org) */
