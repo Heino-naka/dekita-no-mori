@@ -11,6 +11,7 @@
 | あんざんレース | たし算・ひき算（小1の計算が中心） | https://heino-naka.github.io/dekita-no-mori/anzan/ |
 | 九九レース（できたの畑） | 九九の暗算 | https://heino-naka.github.io/dekita-no-mori/kuku/ |
 | わり算レース（できたの市場） | あまりのないわり算の暗算 | https://heino-naka.github.io/dekita-no-mori/warizan/ |
+| 買い物レース（できたの商店街） | 2つの値段のたし算 | https://heino-naka.github.io/dekita-no-mori/kaimono/ |
 
 ## ファイル
 
@@ -18,6 +19,7 @@
 - `anzan/index.html` … あんざんレース。`anzan/img/` はキャラクター画像
 - `kuku/index.html` … 九九レース
 - `warizan/index.html` … わり算レース
+- `kaimono/index.html` … 買い物レース
 - 各フォルダの `ogp.png` … SNSでシェアしたときの画像
 
 ## 記録とプライバシー
@@ -33,4 +35,4 @@ https://ooe.synapse.kagoshima.jp/
 
 - 制作：へいなか（公認心理師・元法務教官） https://heino-naka.github.io/
 - フォント：Zen Maru Gothic、M PLUS Rounded 1c（SIL Open Font License 1.1）
-- 九九レース・わり算レースの一部の絵：Fluent Emoji（Microsoft、MIT License）
+- 九九レース・わり算レース・買い物レースの一部の絵：Fluent Emoji（Microsoft、MIT License）
