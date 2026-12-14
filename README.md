@@ -12,6 +12,7 @@
 | 九九レース（できたの畑） | 九九の暗算 | https://heino-naka.github.io/dekita-no-mori/kuku/ |
 | わり算レース（できたの市場） | あまりのないわり算の暗算 | https://heino-naka.github.io/dekita-no-mori/warizan/ |
 | 買い物レース（できたの商店街） | 2つの値段のたし算 | https://heino-naka.github.io/dekita-no-mori/kaimono/ |
+| ひっさん山のぼり（できたの山） | わり算の筆算 | https://heino-naka.github.io/dekita-no-mori/hissan/ |
 
 ## ファイル
 
@@ -20,6 +21,7 @@
 - `kuku/index.html` … 九九レース
 - `warizan/index.html` … わり算レース
 - `kaimono/index.html` … 買い物レース
+- `hissan/index.html` … ひっさん山のぼり
 - 各フォルダの `ogp.png` … SNSでシェアしたときの画像
 
 ## 記録とプライバシー
@@ -35,4 +37,4 @@ https://ooe.synapse.kagoshima.jp/
 
 - 制作：へいなか（公認心理師・元法務教官） https://heino-naka.github.io/
 - フォント：Zen Maru Gothic、M PLUS Rounded 1c（SIL Open Font License 1.1）
-- 九九レース・わり算レース・買い物レースの一部の絵：Fluent Emoji（Microsoft、MIT License）
+- 九九レース・わり算レース・買い物レース・ひっさん山のぼりの一部の絵：Fluent Emoji（Microsoft、MIT License）
