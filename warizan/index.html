@@ -205,7 +205,7 @@ function tone(f,d,dur){if(!save.sound)return;try{AC=AC||new (window.AudioContext
 function show(id){["home","play","result","gacha","zukan","land"].forEach(function(s){$(s).classList.toggle("on",s===id);});
   document.body.classList.toggle("hasnav",id!=="play");
   [].forEach.call(document.querySelectorAll(".nav button"),function(b){if(b.getAttribute("data-go")===(id==="result"?"home":id))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});window.scrollTo(0,0);}
-function coins(){$("navGacha").classList.toggle("can",save.coins>=PRICE&&has()<ITEMS.length);[].forEach.call(document.querySelectorAll(".cn"),function(e){e.textContent=save.coins;});}
+function coins(){$("navGacha").classList.toggle("can",save.coins>=PRICE*TEN&&has()<ITEMS.length);[].forEach.call(document.querySelectorAll(".cn"),function(e){e.textContent=save.coins;});}
 function has(c){return ITEMS.filter(function(x){return (!c||x.cat===c)&&save.col[x.id];}).length;}
 function cell(it,extra){var own=save.col[it.id];return '<div class="cell'+(own?(it.star===3?" rare":""):" none")+'"><span>'+(own?it.emo:"❔")+'</span>'+(own?it.name:"？？？")+'<i>'+"★".repeat(it.star)+'</i>'+(extra||"")+'</div>';}
 function roll(min2){
