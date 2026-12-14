@@ -290,7 +290,7 @@ function drawRows(a,b,cb){
   (function step(){
     if(G!==me)return;
     if(k<n){k++;var r=document.createElement("div");r.className="row";r.innerHTML=new Array(b+1).join("<i></i>")+'<b>'+k+'はこめ（のこり '+(a-b*k)+'こ）</b>';box.appendChild(r);tone(330+k*55,0,.12);later(step,320);}
-    else later(function(){G.anim=false;if(cb)cb();},500);
+    else later(function(){G.anim=false;var nx=G.next;G.next=null;if(cb)cb();else if(nx)nx();},500);
   })();
 }
 function later(fn,ms){var me=G;me.t.push(setTimeout(function(){if(G===me)fn();},ms));}
